@@ -1,0 +1,87 @@
+window.resumeData = {
+  profile: {
+    name: ['鄧凱文', 'Kevin'],
+    role: ['平面設計師 / 視覺設計師', 'Graphic Designer / Visual Designer'],
+    bio: [
+      '本科就讀於東莞城市學院視覺傳達專業，目前在香港嶺南大學攻讀 ATB 藝術科技與商業管理碩士。希望從事設計相關工作，方向不限於視覺傳達，也包括藝術科技、互動設計、數碼媒體、AIGC 創意等相關領域。',
+      'I studied visual communication at Dongguan City University and am now pursuing the MSc in Arts Technology and Business (ATB) at Lingnan University in Hong Kong. I am looking for design roles across visual communication, arts technology, interaction design, digital media and creative work with generative AI.'
+    ],
+    location: ['中國香港九龍區', 'Kowloon, Hong Kong, China']
+  },
+  education: [
+    [['香港嶺南大學', 'Lingnan University, Hong Kong'],
+      ['ATB 藝術科技與商業管理碩士（在讀）', 'Master of Science in Arts Technology and Business (ATB), in progress']],
+    [['東莞城市學院', 'Dongguan City University'],
+      ['視覺傳達專業（本科）', 'Undergraduate degree in Visual Communication Design']]
+  ],
+  undergraduateDetails: [
+    ['主修課程包括色彩構成、版式設計、品牌視覺識別、插畫、包裝、字體設計、圖形創意、圖像處理、數碼媒體藝術及互動設計。', 'Coursework covered colour theory, layout, brand identity, illustration, packaging, typography, graphic ideation, image processing, digital media art and interaction design.'],
+    ['以 Procreate 創作手繪作品。', 'Created digital drawings with Procreate.'],
+    ['以 TouchDesigner 製作粒子特效。', 'Created particle effects with TouchDesigner.'],
+    ['使用 Luma 進行三維掃描及 MeshLab 處理模型。', 'Used Luma for 3D scanning and MeshLab for model processing.'],
+    ['連續三年獲校級獎學金及優秀學生榮譽。', 'I received a university scholarship and outstanding student honours for three consecutive years.']
+  ],
+  experience: [
+    {
+      title: ['珠海科技創新促進會｜美工', 'Graphic Designer, Zhuhai Science and Technology Innovation Promotion Association'],
+      period: ['2025 年 9 月前，任職三個月', 'Three months before September 2025'],
+      duties: [
+        ['設計 IP 角色形象，製作品牌宣傳物料、海報及展板。', 'Designed brand characters, promotional materials, posters and display boards.'],
+        ['維護微信公眾號，運用生成式 AI 製作圖片、影片及帳號內容。', 'Maintained the WeChat Official Account and used generative AI to produce images, videos and content for the account.'],
+        ['負責其他視覺設計與內容製作工作。', 'Handled additional visual design and content production.']
+      ]
+    },
+    {
+      title: ['室內設計公司實習生｜繪圖與建模輔助', 'Interior Design Intern · Drafting and Modelling'],
+      period: ['2024 年 1 月至 3 月', 'January–March 2024'],
+      duties: [
+        ['使用 CAD 繪製平面圖，整理施工圖，並協助基礎建模。', 'Used CAD to draw floor plans, organised construction drawings and assisted with basic modelling.'],
+        ['協助設計師製作方案表現圖、整理材料表及輸出圖紙。', 'Helped designers prepare presentation drawings, compile material schedules and produce drawing sets.']
+      ]
+    },
+    {
+      title: ['校內藝術交流展覽志願者', 'Campus Art Exchange Exhibition Volunteer'],
+      period: ['2023 年 4 月', 'April 2023'],
+      duties: [
+        ['參與校內教授主辦的兩岸藝術交流畫展，負責展場佈置、作品陳列及物料搬運。', 'Helped set up a cross-strait art exhibition organised by a university professor, displayed artworks and moved supplies.'],
+        ['協助維持現場秩序及引導觀眾。', 'Helped manage the exhibition floor and guide visitors.']
+      ]
+    },
+    {
+      title: ['美術畫室助教｜基礎繪畫指導', 'Art Studio Teaching Assistant · Drawing Fundamentals'],
+      period: ['2021 年 7 月至 2022 年 9 月', 'July 2021–September 2022'],
+      duties: [
+        ['協助主教老師教授素描基礎，為學生提供個別指導與示範。', 'Assisted the lead instructor with introductory drawing classes and gave students individual guidance and demonstrations.'],
+        ['教學內容包括結構素描、光影表現、靜物與石膏寫生。', 'Covered structural drawing, light and shade, still life and drawing from plaster casts.'],
+        ['協助學生提升觀察、造型及繪畫表達能力。', 'Helped students develop observation, form and expression in their drawings.']
+      ]
+    }
+  ],
+  skills: [
+    [['AIGC 創作', 'Generative AI content creation'], ['點擊查看作品', 'View work'], '#aigc-work'],
+    ['Photoshop / Adobe Illustrator', ['點擊查看作品', 'View work'], '#brand-work'],
+    ['Procreate', ['點擊查看作品', 'View work'], '#drawing-work'],
+    ['TouchDesigner', ['點擊查看作品', 'View work'], '#work-manchu'],
+    ['Luma AI', ['點擊查看作品', 'View work'], '#work-manchu'],
+    ['MeshLab', ['點擊查看作品', 'View work'], '#work-manchu']
+  ],
+  languages: [
+    [['雅思', 'IELTS'], ['總分 6 分，寫作 6.5 分', 'Overall 6.0, Writing 6.5']],
+    [['粵語', 'Cantonese'], ['可以溝通', 'Conversational']]
+  ],
+  strengths: [
+    ['美術功底紮實，具備獨立審美與創意思維。', 'Strong fine art foundations, independent visual judgement and creative thinking.'],
+    ['熟悉品牌設計全流程，注重細節與執行。', 'Familiar with the brand design process, with close attention to detail and follow-through.'],
+    ['良好的溝通能力與團隊協作意識。', 'Clear communication and a collaborative approach.'],
+    ['學習能力強，能快速掌握新工具與新知識。', 'Quick to learn new tools and concepts.'],
+    ['責任心強，善於管理時間，能在壓力下工作。', 'Dependable, able to manage time and work under pressure.']
+  ],
+  interests: [
+    '攝影、籃球、閱讀、旅行、設計',
+    'Photography, basketball, reading, travel and design'
+  ],
+  contact: [
+    {label: ['程式碼主頁', 'GitHub profile'], value: '@Kevin-kd-23', href: 'https://github.com/Kevin-kd-23'}
+  ]
+};
+
