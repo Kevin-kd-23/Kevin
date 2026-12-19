@@ -1,6 +1,6 @@
 'use strict';
 
-const { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDetails, windowFilms, windowProcess, manchuCover, installationPhoto, manchuProject, printDescriptions, skillArtwork, soundscape } = (() => {
+const { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDetails, windowFilms, windowProcess, manchuCover, installationPhoto, manchuProject, printDescriptions, skillArtwork, skillPrototypes, soundscape } = (() => {
   const pair = (zh, en) => [zh, en];
 
   const manchuProject = {
@@ -97,6 +97,18 @@ const { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDeta
     ]
   };
 
+  const skillPrototypes = {
+    'adobe-xd': {
+      title: pair('健護達', 'HealthGuard'),
+      file: 'healthguard.html',
+      description: pair(
+        '我把飲食、睡眠和運動記錄整合在同一個健康管理介面。從拍照記錄一餐，到為跑步計時，都可以在原型中親手試一遍。',
+        'I designed a health app that brings meals, sleep and exercise together. Try logging a meal from a photo or timing a run in the interactive prototype.'
+      ),
+      note: pair('包含 21 張 Adobe XD 原始畫板。拍照識別、定位及手錶同步為模擬功能。', 'Includes 21 original Adobe XD artboards. Photo recognition, GPS and watch syncing are simulated.')
+    }
+  };
+
   const soundscape = {
     title: pair('360° 沉浸式音頻場景','360° Immersive Soundscape'),
     description: pair('我用 AIGC 製作了這個聲音探索小遊戲，讓人可以親自體驗我們小組構想的產品。拖動視角尋找彩色聲源，再用滾輪切換聲音過濾模式，聽聽同一個空間有何不同。','I made this sound-exploration game with generative AI to demonstrate our group’s product concept. Drag to look around the coloured sound sources, then scroll to switch audio filters and hear the same space differently.'),
@@ -105,5 +117,5 @@ const { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDeta
     poster: 'assets/aigc-soundscape.jpg'
   };
 
-  return { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDetails, windowFilms, windowProcess, manchuCover, installationPhoto, manchuProject, printDescriptions, skillArtwork, soundscape };
+  return { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDetails, windowFilms, windowProcess, manchuCover, installationPhoto, manchuProject, printDescriptions, skillArtwork, skillPrototypes, soundscape };
 })();

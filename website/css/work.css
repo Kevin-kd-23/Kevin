@@ -58,6 +58,13 @@
   #skill-page-body :is(.study-spread,.soundscape-lead) figure { padding:0; margin:0; border:0 }
   #skill-page-body .study-spread img { display:block; width:100%; max-height:58vh; background:var(--night); border-radius:6px }
   .study-spread figcaption { margin-top:10px }
+  .prototype-study small { display:block; margin-top:20px; font-size:.84rem; line-height:1.5; color:var(--soft) }
+  .prototype-preview { display:block; overflow:hidden; background:#d9e6ff }
+  #skill-page-body .prototype-preview img { height:auto; max-height:62vh; object-fit:contain; background:transparent }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .prototype-preview img { transition:transform .4s ease }
+    .prototype-preview:hover img { transform:scale(1.025) }
+  }
   #skill-page-body .soundscape-play { margin-top:22px; border-radius:6px; text-align:left; font-size:1rem }
   #skill-page-body .chapter-still img { max-height:none }
   #skill-page-body .archive-selection { margin-block:clamp(30px,3.8vw,60px); border-color:var(--ink) }
@@ -145,6 +152,7 @@
   .shelf-title { margin:25px 0 22px; flex-wrap:wrap; gap:12px }
   #skill-page h1 span[lang=en] { font-size:clamp(2.65rem,8.8vw,4.5rem) }
   .soundscape-lead,.study-spread { gap:24px; grid-template-columns:1fr }
+  .prototype-preview { grid-row:1 }
   .print-mount { height:34vw }
   .process { display:block; margin-top:22px; padding-top:22px }
   .process-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:18px 0 }
@@ -154,7 +162,11 @@
   .vr-scenes button img { aspect-ratio:.78 }
 }
 @media screen and (max-width:680px) {
-  #shelf-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px 12px; padding:3px 0 3px 12px }
+  #shelf-links { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:3px 12px; padding:3px 0 3px 12px }
+  #shelf-links a { grid-column:span 4 }
+  @media (min-width:360px) {
+    #shelf-links:has(>a:nth-child(7):last-child) a:nth-child(-n+4) { grid-column:span 3 }
+  }
   .print-collection { grid-template-columns:1fr; gap:34px }
   .print-piece:only-child { display:grid; grid-template-columns:1fr; gap:20px }
   .print-mount,.print-piece:only-child .print-mount { height:min(108vw,60vh) }

@@ -53,7 +53,8 @@
       '碩':'硕','畢':'毕','業':'业','獎':'奖','號':'号','廣':'广','創':'创','會':'会',
       '體':'体','個':'个','優':'优','勢':'势','興':'兴','愛':'爱','電':'电','郵':'邮','職':'职','責':'责',
       '書':'书','製':'制','覽':'览','內':'内','圖':'图','輔':'辅','畫':'画','鄧':'邓','凱':'凯','東':'东',
-      '嶺':'岭','動':'动','數':'数','碼':'码','讀':'读','級':'级','獲':'获','項':'项','攝':'摄','籃':'篮'
+      '嶺':'岭','動':'动','數':'数','碼':'码','讀':'读','級':'级','獲':'获','項':'项','攝':'摄','籃':'篮',
+      '護':'护','飲':'饮','錶':'表','應':'应','軟':'软'
     };
     return [...value.normalize('NFKC').toLowerCase()].map(c => variants[c] || c).join('');
   }
@@ -63,6 +64,13 @@
     entries.push({ label, text:keywords, target, open });
   }
   for (const [i,record] of caseRecords.entries()) addResult(record.title, byId('projects'), record.description.join(' '), () => showCase(i));
+  for (const skill of skills) {
+    const prototype = skillPrototypes[skill.slug];
+    if (!prototype) continue;
+    const entry = byId('skill-entry-'+skill.slug);
+    const keywords = [skill.name,skill.title,prototype.description,prototype.note,'UI UX app'].flat().join(' ');
+    addResult(prototype.title,entry,keywords,() => entry.click());
+  }
   for (const [i,role] of data.experience.entries()) addResult(role.title,roles[i],role.period.join(' ')+' '+role.duties.flatMap(item => item.text ?? item).join(' '),() => {roles[i].open = true;});
   for (const id of ['about','education','skills','languages','strengths','interests','contact']) {
     const section = byId(id);
@@ -80,7 +88,7 @@
       b.addEventListener('click',() => {
         finder.close();
         if (item.open) item.open();
-        if (caseDialog.open) return;
+        if (caseDialog.open || !byId('skill-page').hidden) return;
         const section = item.target.closest('section');
         if (section) history.replaceState(null,'','#'+section.id);
         item.target.scrollIntoView({block:'start'});

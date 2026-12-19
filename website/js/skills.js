@@ -9,8 +9,9 @@
     for (const [index,term] of list.querySelectorAll('dt').entries()) {
       const row = document.createElement('div');
       row.className = 'skill-row';
-      const { name, slug } = skills[index];
+      const { name, slug, entry } = skills[index];
       const label = viewWork;
+      if (entry) writeText(term,entry);
       const cover = new Image();
       cover.alt='';cover.src = mediaURL('assets/'+skills[index].cover);cover.draggable=false;
       const identity=document.createElement('span');
@@ -18,7 +19,7 @@
       term.append(cover,identity);
       const action = link(label,'#/work/'+slug);
       action.id = 'skill-entry-'+slug;
-      action.setAttribute('aria-label',[name,label].flat().join(' / '));
+      action.setAttribute('aria-label',[entry || name,label].flat().join(' / '));
       action.addEventListener('click',event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -185,6 +186,28 @@
     content.append(archive);
     content.append(element('h3',pair('微信公眾號內容製作','WeChat content production')),element('p',workNotes));
   }
+  function showPrototype(content,skill) {
+    const { title, file, description, note } = skillPrototypes[skill.slug];
+    const open = link(pair('在新分頁體驗原型 ↗','Try the prototype in a new tab'),mediaURL('assets/'+file));
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    const preview = open.cloneNode(false);
+    preview.className = 'prototype-preview';
+    preview.setAttribute('aria-label',title.join(' / ')+' · '+[...open.children].map(line => line.textContent).join(' / '));
+    const image = new Image();
+    image.src = mediaURL('assets/'+skill.cover);
+    image.alt = '';
+    image.width = 1680;
+    image.height = 1050;
+    preview.append(image);
+    open.className = 'soundscape-play';
+    const intro = document.createElement('div');
+    intro.append(element('h2',title),element('p',description),open,element('small',note));
+    const spread = document.createElement('section');
+    spread.className = 'study-spread prototype-study';
+    spread.append(intro,preview);
+    content.replaceChildren(spread);
+  }
   function syncShelf(index) {
     const menu=byId('shelf-links');
     const tiles=skills.map(({ label, slug, title, name },i)=>{
@@ -280,7 +303,9 @@
     skillReturn.href = '#skill-entry-' + startSlug;
     writeText(skillReturn.lastElementChild, pair('返回職業技能', 'Back to skills'));
     const content = byId('skill-page-body');
-    if (Object.hasOwn(skillArtwork, slug)) {
+    if (Object.hasOwn(skillPrototypes, slug)) {
+      showPrototype(content,skills[index]);
+    } else if (Object.hasOwn(skillArtwork, slug)) {
       showSkillArtwork(content,skillArtwork[slug]);
 
     } else if (source === '#work-manchu') {
