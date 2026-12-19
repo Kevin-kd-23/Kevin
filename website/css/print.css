@@ -1,0 +1,46 @@
+/* A4 companion. Both pages use the live CV data. */
+@page {
+  size:A4;
+  margin:12mm 14mm 14mm;
+  @bottom-right { content:counter(page,decimal-leading-zero) "  /  " counter(pages,decimal-leading-zero); font:8pt Consolas,monospace; color:#31446b }
+}
+@media print {
+  #print-sheet { --print-blue:#1a36be; color:#171922 }
+  .print-page header { border-bottom:1pt solid #171922; margin-bottom:9pt; padding-bottom:7pt }
+  .print-page header h1 { font-size:22pt; font-weight:730; letter-spacing:0 }
+  .print-page header h1 span[lang=en] { font:italic 400 23pt/.98 var(--serif); color:var(--print-blue); letter-spacing:-.04em; margin:2pt 0 3pt }
+  .print-page header p { font-weight:600; font-size:9pt }
+  .print-page header p[lang=en],.print-page header p span[lang=en] { font-weight:400 }
+  .print-page .cv-identity { grid-template-columns:1fr 24mm; padding-bottom:8pt }
+  .print-page .cv-portrait { width:24mm }
+  .print-page h2 { font-size:12pt; margin:10pt 0 5pt; border-top:.55pt solid #9ca1ab; padding-top:5pt; letter-spacing:.02em }
+  .print-page h2 span[lang=en] { font:italic 400 11.5pt/1.02 var(--serif); color:var(--print-blue); margin-top:1pt; letter-spacing:-.01em }
+  .print-page a { color:var(--print-blue); text-decoration:none }
+  .print-page ul { padding-left:11pt }
+  .print-page li::marker { color:var(--print-blue) }
+  .print-page li span[lang=en],.print-page dd span[lang=en],.print-page>p span[lang=en],.print-page article p span[lang=en] { color:#424658; margin-top:1pt }
+  .print-columns { grid-template-columns:1.31fr 1fr; gap:22pt }
+  .print-columns>div:last-child p { margin:6pt 0 }
+  .print-columns>div:last-child ul { columns:1; padding-left:0; list-style:none }
+  .print-columns>div:last-child li { margin:0; padding:3.3pt 0; border-bottom:.3pt solid #d4d6de }
+  .print-columns>div:last-child dt { margin-top:7pt }
+  .print-page + .print-page header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:0; padding-bottom:10pt }
+  .print-page + .print-page header p { text-align:right; font-size:12pt; line-height:1.3 }
+  .print-page + .print-page header p span[lang=en] { color:var(--print-blue); font:italic 400 13pt/1.14 var(--serif) }
+  .print-page article { display:grid; grid-template-columns:1fr 1.68fr; grid-template-rows:max-content 1fr; gap:6pt 19pt; padding:12.3pt 0; align-content:start }
+  .print-page article + article { border-top:.45pt solid #b9bbc6 }
+  .print-page article h3 { margin:0; line-height:1.3; font-size:10.3pt }
+  .print-page article h3 span[lang=en] { margin-top:3pt; font-size:8.45pt; font-weight:550; line-height:1.3 }
+  .print-page article p.small { margin:0; font-size:8.5pt; color:var(--print-blue) }
+  .print-page article ul,.print-page article p:not(.small) { grid-area:1 / 2 / 3 / 3; margin:0; line-height:1.45 }
+  .print-page article li { margin:0 0 5pt }
+  .print-page article li:last-child { margin-bottom:0 }
+  .print-page article li span[lang=en],.print-page article p:not(.small) span[lang=en] { line-height:1.3 }
+  .print-page + .print-page h2 { margin:3pt 0 0; padding-top:9pt; border-color:#171922; border-top-width:1pt }
+  .print-page h2 ~ article { grid-template-rows:auto; row-gap:0; padding:10pt 0 }
+}
+
+@media print {
+  .print-page article :is(h3,li,p) > span[lang] { text-wrap:balance }
+  .print-page article li > span[lang=zh-HK] { letter-spacing:-.023em }
+}

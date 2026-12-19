@@ -1,0 +1,175 @@
+/* CV spreads */
+@media screen {
+  .resume-grid {
+    display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(42px,4.8vw,75px) clamp(34px,5vw,80px);
+    padding:clamp(32px,3.7vw,66px) 0; align-items:start;
+  }
+  .resume-grid .block { border:0; padding:0; margin:0; min-width:0 }
+  .resume-grid .section-title { font-weight:650; font-size:clamp(1.05rem,1.42vw,1.44rem); margin:0 0 24px; letter-spacing:.02em }
+  .resume-grid .section-title span[lang=en] { font:italic 500 clamp(2.9rem,4.7vw,5rem)/.98 var(--serif); color:var(--blue); letter-spacing:-.06em; margin:6px 0 0 }
+  .experience-head { display:flex; align-items:center; gap:10px; justify-content:space-between; padding:12px 0 24px }
+  #experience .section-title,.skills-heading .section-title { margin:0 }
+  #toggle-roles { margin:0; border-radius:7px; padding:10px 15px 10px 35px; font-size:.85rem; line-height:1.2; flex:none }
+  #toggle-roles::before { left:14px }
+  #toggle-roles[aria-expanded=true] { background:var(--ink) }
+  .ink-icon { display:block; pointer-events:none }
+  .ink-icon svg { display:block; width:100%; overflow:visible }
+  #roles { --mark:clamp(64px,6.55vw,100px); --gutter:clamp(12px,1.8vw,28px); padding:0 }
+  #roles::before,#roles::after { left:calc(var(--mark)/2 - 1px); z-index:-1; width:2px }
+  #roles details { border-color:var(--line); padding:0 }
+  #roles summary {
+    display:grid; grid-template-columns:var(--mark) minmax(0,1fr); gap:9px var(--gutter);
+    margin:0; padding:clamp(18px,1.55vw,25px) 44px clamp(18px,1.55vw,25px) 0; align-items:center;
+  }
+  #roles summary::before { display:none }
+  #roles summary .ink-icon {
+    grid-area:1/1/3; width:100%; background:var(--paper); align-self:center;
+    transition:transform .4s cubic-bezier(.2,.85,.25,1.5);
+  }
+  #roles summary .accent { transform-box:fill-box; transform-origin:50% 60%; transition:transform .42s cubic-bezier(.22,.84,.28,1.35) }
+  #roles summary:is(:hover,:focus-visible) .accent { transform:translate(-4px,-6px) rotate(-7deg) }
+  #roles summary:is(:hover,:focus-visible) .icon-drawing .accent { transform:translate(4px,-4px) rotate(10deg) }
+  #roles summary:is(:hover,:focus-visible) .ink-icon { transform:translateY(-3px) rotate(-6deg) scale(1.1) }
+  #roles summary::after {
+     position:absolute; right:0; top:calc(50% - 16px); height:32px; width:32px; font-size:1.12rem;
+    display:grid; place-items:center; line-height:1; border-radius:50%; border:1px solid #b6b5ac; transition:transform .25s,color .22s,background .22s;
+  }
+  #roles details[open]>summary::after,#roles summary:is(:hover,:focus-visible)::after { background:var(--blue); color:white; border-color:var(--blue) }
+  #roles details[open]>summary strong { color:var(--blue) }
+  #roles strong { font-size:clamp(1.02rem,1.35vw,1.3rem); line-height:1.4; font-weight:650 }
+  #roles summary strong [lang=en] { font-size:clamp(.88rem,1.08vw,1.06rem); line-height:1.35; color:var(--ink) }
+  #roles .period { margin:0; font-size:clamp(.77rem,.96vw,.91rem); color:var(--soft); line-height:1.36 }
+  #roles details>ul,#roles details>p { margin:0 0 21px calc(var(--mark) + var(--gutter)); font-size:.95rem }
+  #roles details>ul { padding:0 4px 0 1.1rem }
+  #roles li::marker { color:var(--blue) }
+  #roles li { margin:0 0 14px; color:var(--ink) }
+  #roles li [lang=en] { color:var(--soft) }
+  /* A running strip of actual work */
+  #skills { background:#191b24; color:#fffcf2; padding:clamp(20px,2.4vw,36px); border-radius:clamp(16px,1.7vw,28px); align-self:start; position:relative; isolation:isolate }
+  #skills .section-title span[lang=en] { color:#fffcf2 }
+  .skill-controls { gap:9px }
+  .skill-controls button { width:44px; height:44px; color:#fffdf4; border-color:#ffffff68; font-size:1.24rem; transition:transform .22s,background .22s }
+  .skill-controls button:is(:hover,:focus-visible) { color:#161620; background:var(--orange); border-color:var(--orange); transform:translateY(-2px) }
+  #skills #skill-hint,#skills #skill-hint span[lang=en] { color:#bfc2ce; line-height:1.35 }
+  #skills #skill-hint { font-size:.82rem; margin:18px 0 12px }
+  .skill-window { border:0; position:relative; padding-block:0 }
+  .skill-window:focus-visible { outline:2px solid var(--orange); border-radius:4px }
+  #tools { grid-auto-rows:minmax(clamp(69px,6.2vw,94px),1fr) }
+  #tools .skill-row { gap:10px; box-shadow:0 1px #ffffff26 inset; padding:8px 3px 8px 0; color:#fffdf6; transition:background .18s }
+  #tools .skill-row:not([aria-hidden]) { position:relative }
+  #tools dt { display:flex; gap:clamp(12px,1.2vw,20px); align-items:center; font-size:clamp(.92rem,1.2vw,1.15rem); line-height:1.28; font-weight:600; min-width:0 }
+  #tools dt img {
+    flex:none; object-fit:cover; width:clamp(56px,5.85vw,92px); aspect-ratio:1.44; border-radius:5px;
+    border:1px solid #ffffff45; transition:transform .34s cubic-bezier(.2,.75,.25,1.3),box-shadow .34s;
+  }
+  #tools dt [lang=en] { font-size:.78em; font-weight:400; color:#c6c9d9 }
+  #tools dd { display:flex; justify-content:flex-end; align-items:center }
+  #tools a { text-decoration:none; color:#ffb399; font-size:clamp(.76rem,.91vw,.9rem); line-height:1.2; white-space:nowrap; padding-right:24px }
+  #tools a::after { content:"↗"; font-size:1.2rem; position:absolute; right:4px; top:50%; transform:translateY(-50%); line-height:1 }
+  #tools a::before { content:""; position:absolute; inset:0; z-index:1 }
+  #tools .skill-row:is(:hover,:focus-within) { background:#ffffff09; color:#fff }
+  #tools .skill-row:is(:hover,:focus-within) a { color:#fffdf6 }
+  #tools .skill-row:is(:hover,:focus-within) img { transform:translateX(5%) scale(1.16) rotate(-5deg); box-shadow:0 5px 16px #0006 }
+  /* The colours and gaze pick up the opening poster. */
+  #about { grid-column:1/-1; position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns: .74fr 1.55fr; align-items:start; gap:3vw; border-radius:clamp(16px,1.7vw,28px); padding:clamp(32px,4.6vw,74px); background:var(--profile-bg,#1539ed); color:#fffaf0; transition:background-color .42s }
+  #about .section-title { z-index:1; margin:0; pointer-events:none }
+  #about .section-title [lang=en] { color:inherit; font-size:clamp(3.6rem,7vw,7.4rem) }
+  #bio { font-size:clamp(1.05rem,1.4vw,1.42rem); font-weight:500; line-height:1.83; text-wrap:pretty }
+  #about #bio span[lang=en] { font-family:var(--ui); font-size:clamp(.98rem,1.25vw,1.25rem); font-weight:400; line-height:1.58; color:#eef1ff; margin-top:20px }
+  .profile-sun { position:absolute; width:27%; left:1.25%; aspect-ratio:1; bottom:0; transform:translateY(54%); padding:0; border-radius:50%; color:var(--paper) }
+  .sun-rays { position:absolute; inset:0; background:var(--profile-sun,#ff875d); clip-path:var(--rays); transform:rotate(var(--sun-angle,0deg)); transition:background .4s }
+  .profile-sun:hover .sun-rays { scale:1.045 }
+  .profile-sun:focus-visible { outline-offset:-4vw; outline-color:var(--paper) }
+  .sun-look { width:36%; height:23%; display:flex; position:absolute; left:32%; top:20%; transform:rotate(-7deg) }
+  .academic { min-width:0; display:grid; gap:40px }
+  .academic .section-title,#strengths .section-title { padding-bottom:24px; margin:0; border-bottom:1px solid var(--ink) }
+  #schools { margin:0 }
+  #schools dt { margin:0; padding:23px 0 0 clamp(56px,5.9vw,88px); position:relative; font-size:clamp(1.02rem,1.3vw,1.3rem); font-weight:650; line-height:1.2 }
+  #schools dt::before {
+    content:"ATB"; font:italic 500 clamp(1.12rem,1.6vw,1.7rem)/1 var(--serif); letter-spacing:-.05em; display:grid; place-items:center; color:var(--paper);
+    background:var(--blue); border-radius:50%; width:clamp(43px,4.65vw,69px); aspect-ratio:1; position:absolute; top:24px; left:0; transform:rotate(-10deg); transition:transform .25s;
+  }
+  #schools dt:nth-of-type(2)::before { content:"Aa"; background:#ffc454; color:var(--ink); transform:rotate(9deg); font-size:clamp(1.5rem,2vw,2.3rem) }
+  #schools dt:hover::before,#schools dt:has(+ dd:hover)::before { transform:rotate(0) scale(1.08) }
+  #schools dt:not(:first-child) { border-top:1px solid var(--line) }
+  #schools dd { margin:10px 0 0; padding:0 0 22px clamp(56px,5.9vw,88px); font-size:.96rem; line-height:1.45 }
+  #education summary { color:var(--blue); padding-block:15px; line-height:1.2 }
+  #education summary::after { top:50%; margin-top:-10px }
+  #language-list { display:grid; grid-template-columns:1.2fr 1fr; gap:6px 16px; margin:22px 0 0 }
+  #language-list dt { grid-row:1; margin:0 }
+  #language-list dd { margin:0; font-size:.96rem; line-height:1.5 }
+  #language-list :nth-child(n+3) { padding-inline-start:18px; border-left:1px solid var(--line) }
+  #strength-list { list-style:none; margin:0; padding:0; counter-reset:skill }
+  #strength-list li { counter-increment:skill; position:relative; border-bottom:1px solid var(--line); padding:clamp(19px,1.9vw,31px) 0 clamp(19px,1.9vw,31px) clamp(54px,5vw,78px); margin:0; line-height:1.48; font-size:clamp(.96rem,1.22vw,1.2rem); text-wrap:pretty }
+  #strength-list li::before { content:counter(skill,decimal-leading-zero); position:absolute; top:clamp(19px,1.9vw,31px); left:2px; font:italic 500 clamp(2rem,3.1vw,3.35rem)/1 var(--serif); color:var(--blue); letter-spacing:-.07em; transition:color .2s, transform .25s }
+  #strength-list li:hover::before { color:#d4431a; transform:rotate(-8deg) translateY(-3px) }
+  #strength-list li [lang=en] { margin-top:6px; font-size:.9em }
+  #interests { grid-column:1/-1; border-block:1px solid var(--ink); display:grid; grid-template-columns:1fr 3.5fr; align-items:center; gap:3vw; padding:clamp(20px,2.5vw,40px) 0 }
+  #interests h2 { margin:0 }
+  #interest-list { display:grid; grid-template-columns:repeat(5,1fr); gap:6px }
+  #interest-list button { display:grid; grid-template-rows:auto auto 1fr; justify-items:center; padding:0; font-size:.94rem; font-weight:600; line-height:1.2 }
+  #interest-list .ink-icon { width:clamp(55px,6.7vw,105px); margin-bottom:10px; transition:transform .3s }
+  #interest-list button:is(:hover,:focus-visible) .ink-icon { transform:translateY(-7px) rotate(-6deg) }
+  #interest-list button [lang=en] { font-weight:400 }
+  #interest-list button:is(:hover,:focus-visible) [lang] { color:var(--blue) }
+}
+
+.sun-rays { --rays:polygon(100.0% 50.0%,85.5% 56.3%,97.0% 67.1%,81.2% 68.0%,88.3% 82.1%,73.1% 77.6%,75.0% 93.3%,62.3% 83.8%,58.7% 99.2%,50.0% 86.0%,41.3% 99.2%,37.7% 83.8%,25.0% 93.3%,26.9% 77.6%,11.7% 82.1%,18.8% 68.0%,3.0% 67.1%,14.5% 56.3%,0.0% 50.0%,14.5% 43.7%,3.0% 32.9%,18.8% 32.0%,11.7% 17.9%,26.9% 22.4%,25.0% 6.7%,37.7% 16.2%,41.3% 0.8%,50.0% 14.0%,58.7% 0.8%,62.3% 16.2%,75.0% 6.7%,73.1% 22.4%,88.3% 17.9%,81.2% 32.0%,97.0% 32.9%,85.5% 43.7%) }
+@media screen and (min-width:901px) and (max-width:1130px) {
+  .resume-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:28px }
+  #roles summary { padding-right:34px }
+  #roles { --mark:55px; --gutter:12px }
+  #roles summary::after { width:26px; height:26px }
+  #toggle-roles { font-size:.79rem; padding:10px 10px 10px 32px }
+  #tools a { padding-right:0 }
+  #tools a::after { display:none }
+  #tools dt { font-size:.86rem; gap:10px }
+  #tools .skill-row { gap:8px }
+  #tools dt img { width:52px }
+}
+@media screen and (max-width:900px) {
+  .resume-grid { grid-template-columns:minmax(0,1fr); gap:36px; padding:24px 0 36px }
+  #tools dt img { width:76px }
+  #skills { padding:26px }
+  #about { gap:16px; padding:32px; grid-template-columns:1fr 2fr }
+  .profile-sun { width:32%; bottom:5% }
+  .academic { gap:30px }
+  #interests { display:block }
+  #interests h2 { margin:0 0 24px }
+}
+@media screen and (max-width:620px) {
+  .resume-grid .section-title { font-size:1.02rem }
+  .resume-grid .section-title span[lang=en] { font-size:clamp(2.25rem,10.7vw,3.5rem) }
+  .experience-head { padding:0 0 18px }
+  #toggle-roles { font-size:.72rem; padding:8px 8px 8px 23px }
+  #toggle-roles::before { width:6px; height:6px; left:9px }
+  #roles { --mark:clamp(46px,13vw,65px); --gutter:12px }
+  #roles strong { font-size:.95rem }
+  #roles summary { grid-template-columns:var(--mark) minmax(0,1fr); gap:8px 11px; padding-right:26px }
+  #roles summary strong span[lang=en] { font-size:.83rem }
+  #roles summary::after { width:23px; height:23px; margin-top:3px; font-size:.96rem }
+  #roles details>ul,#roles details>p { margin-left:var(--mark) }
+  #skills { padding:20px 15px }
+  .skill-controls button { width:39px; height:39px }
+  #tools dt { font-size:.83rem; gap:8px; overflow-wrap:anywhere }
+  #tools dt img { width:clamp(42px,12vw,66px); aspect-ratio:1.12 }
+  #tools .skill-row { gap:6px; padding-right:0 }
+  #tools a { padding:0; font-size:.72rem }
+  #tools a::after { display:none }
+  #skills #skill-hint { font-size:.76rem }
+  #about { padding:25px 23px 108px; display:block }
+  #about .section-title [lang=en] { font-size:3.45rem }
+  #bio { margin-top:20px; font-size:.97rem; line-height:1.65 }
+  #about #bio span[lang=en] { font-size:.87rem; line-height:1.5; margin-top:14px }
+  .profile-sun { width:185px; bottom:0; left:auto; right:4% }
+  #schools dt { font-size:1rem }
+  #schools dd { font-size:.9rem }
+  #language-list dd { font-size:.86rem }
+  #interest-list { grid-template-columns:repeat(6,1fr); gap:18px 4px }
+  #interest-list button { grid-column:span 2 }
+  #interest-list button:nth-child(4) { grid-column:2/span 2 }
+  #interest-list button { font-size:.85rem }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  #interest-list button:hover .ink-icon,#roles summary:hover .ink-icon,#tools .skill-row:hover img { transform:none }
+}

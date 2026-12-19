@@ -1,3 +1,5 @@
+'use strict';
+
 function writeText(node, value) {
   if (!Array.isArray(value)) {
     node.textContent = value;
@@ -28,9 +30,47 @@ function addPairs(container, pairs) {
     container.append(element('dt', title), element('dd', description));
   }
 }
-function addList(container, items) {
-  for (const item of items) container.append(element('li', item));
+function addList(container, items, withLinks = false) {
+  for (const item of items) {
+    const row = element('li', item.text ?? item);
+    if (withLinks && item.id) row.id = item.id;
+    container.append(row);
+  }
 }
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const pair = (zh, en) => [zh, en];
+const small = (tag, value, className) => {
+  const node = element(tag, value);
+  node.className = className;
+  return node;
+};
+function animateIn(node) {
+  if (!reducedMotion.matches && node.animate) {
+    node.animate([{ opacity: .5, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 260, easing: 'cubic-bezier(.16,.75,.25,1)' });
+  }
+}
+function mediaURL(src) {
+  const version = document.documentElement.dataset.media;
+  return version && src.startsWith('assets/') ? src + '?v=' + version : src;
+}
+
+function workFigure(src,caption) {
+  const figure = document.createElement('figure');
+  const image = document.createElement('img');
+  image.src = mediaURL(src);
+  image.alt = '';
+  image.loading = 'lazy';
+  figure.append(image,element('figcaption',caption));
+  return figure;
+}
+const artView = byId('art-view');
+const folioNumber = (i,n) => [i+1,n].map(x=>String(x).padStart(2,'0')).join(' / ');
+const caseDialog = byId('case-dialog');
+const head = document.querySelector('.site-head');
+function clamp(value) { return Math.min(1,Math.max(0,value)); }
+const viewWork = pair('點擊查看作品', 'View work');
+
 writeText(byId('name'), profile.name);
 writeText(byId('role'), profile.role);
 writeText(byId('bio'), profile.bio);
@@ -44,14 +84,14 @@ for (const role of data.experience) {
   date.className = 'period';
   summary.append(element('strong', role.title), date);
   const list = document.createElement('ul');
-  addList(list, role.duties);
+  addList(list, role.duties, true);
   entry.append(summary, list);
   if (role.note) entry.append(element('p', role.note));
   byId('roles').append(entry);
 }
-addPairs(byId('tools'), skills);
+addPairs(byId('tools'), skills.map(skill => [skill.name, viewWork]));
 addPairs(byId('schools'), data.education);
-addList(byId('undergrad'), data.undergraduateDetails);
+addList(byId('undergrad'), data.undergraduateDetails, true);
 addPairs(byId('language-list'), data.languages);
 addList(byId('strength-list'), data.strengths);
 writeText(byId('interest-list'), data.interests);
@@ -61,3 +101,5 @@ for (const item of contact) {
 
 byId('print').addEventListener('click', () => window.print());
 
+
+const roles = [...byId('roles').querySelectorAll('details')];

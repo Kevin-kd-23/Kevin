@@ -16,22 +16,24 @@ window.resumeData = {
   ],
   undergraduateDetails: [
     ['主修課程包括色彩構成、版式設計、品牌視覺識別、插畫、包裝、字體設計、圖形創意、圖像處理、數碼媒體藝術及互動設計。', 'Coursework covered colour theory, layout, brand identity, illustration, packaging, typography, graphic ideation, image processing, digital media art and interaction design.'],
-    ['以 Procreate 創作手繪作品。', 'Created digital drawings with Procreate.'],
-    ['以 TouchDesigner 製作粒子特效。', 'Created particle effects with TouchDesigner.'],
+    { id: 'drawing-work', text: ['以 Procreate 創作手繪作品。', 'Created digital drawings with Procreate.'] },
+    { id: 'particle-work', text: ['以 TouchDesigner 製作粒子特效。', 'Created particle effects with TouchDesigner.'] },
     ['使用 Luma 進行三維掃描及 MeshLab 處理模型。', 'Used Luma for 3D scanning and MeshLab for model processing.'],
     ['連續三年獲校級獎學金及優秀學生榮譽。', 'I received a university scholarship and outstanding student honours for three consecutive years.']
   ],
   experience: [
     {
+      icon: 'graphics',
       title: ['珠海科技創新促進會｜美工', 'Graphic Designer, Zhuhai Science and Technology Innovation Promotion Association'],
       period: ['2025 年 9 月前，任職三個月', 'Three months before September 2025'],
       duties: [
-        ['設計 IP 角色形象，製作品牌宣傳物料、海報及展板。', 'Designed brand characters, promotional materials, posters and display boards.'],
-        ['維護微信公眾號，運用生成式 AI 製作圖片、影片及帳號內容。', 'Maintained the WeChat Official Account and used generative AI to produce images, videos and content for the account.'],
+        { id: 'brand-work', text: ['設計 IP 角色形象，製作品牌宣傳物料、海報及展板。', 'Designed brand characters, promotional materials, posters and display boards.'] },
+        { id: 'aigc-work', text: ['維護微信公眾號，運用生成式 AI 製作圖片、影片及帳號內容。', 'Maintained the WeChat Official Account and used generative AI to produce images, videos and content for the account.'] },
         ['負責其他視覺設計與內容製作工作。', 'Handled additional visual design and content production.']
       ]
     },
     {
+      icon: 'space',
       title: ['室內設計公司實習生｜繪圖與建模輔助', 'Interior Design Intern · Drafting and Modelling'],
       period: ['2024 年 1 月至 3 月', 'January–March 2024'],
       duties: [
@@ -40,6 +42,7 @@ window.resumeData = {
       ]
     },
     {
+      icon: 'show',
       title: ['校內藝術交流展覽志願者', 'Campus Art Exchange Exhibition Volunteer'],
       period: ['2023 年 4 月', 'April 2023'],
       duties: [
@@ -48,6 +51,7 @@ window.resumeData = {
       ]
     },
     {
+      icon: 'drawing',
       title: ['美術畫室助教｜基礎繪畫指導', 'Art Studio Teaching Assistant · Drawing Fundamentals'],
       period: ['2021 年 7 月至 2022 年 9 月', 'July 2021–September 2022'],
       duties: [
@@ -58,12 +62,18 @@ window.resumeData = {
     }
   ],
   skills: [
-    [['AIGC 創作', 'Generative AI content creation'], ['點擊查看作品', 'View work'], '#aigc-work'],
-    ['Photoshop / Adobe Illustrator', ['點擊查看作品', 'View work'], '#brand-work'],
-    ['Procreate', ['點擊查看作品', 'View work'], '#drawing-work'],
-    ['TouchDesigner', ['點擊查看作品', 'View work'], '#work-manchu'],
-    ['Luma AI', ['點擊查看作品', 'View work'], '#work-manchu'],
-    ['MeshLab', ['點擊查看作品', 'View work'], '#work-manchu']
+    { slug: 'aigc', name: ['AIGC 創作', 'Generative AI content creation'], label: 'AIGC',
+      title: ['生成式創作', 'Generative media'], cover: 'aigc-soundscape.jpg', source: '#aigc-work' },
+    { slug: 'graphic-design', name: 'Photoshop / Adobe Illustrator', label: 'Ps / Ai',
+      title: ['品牌與平面', 'Brand & print'], cover: 'moon-visual.webp', source: '#brand-work' },
+    { slug: 'procreate', name: 'Procreate', label: 'Procreate',
+      title: ['數碼繪畫', 'Digital drawing'], cover: 'buddha-study.jpg', source: '#drawing-work' },
+    { slug: 'touchdesigner', name: 'TouchDesigner', label: 'TouchDesigner',
+      title: ['粒子與投影', 'Particles & projection'], cover: 'manchu-cover.jpg', source: '#work-manchu' },
+    { slug: 'luma-ai', name: 'Luma AI', label: 'Luma AI',
+      title: ['現場採集', 'Field capture'], cover: 'manchu-luma.jpg', source: '#work-manchu' },
+    { slug: 'meshlab', name: 'MeshLab', label: 'MeshLab',
+      title: ['模型與色彩', 'Model & colour'], cover: 'manchu-4.2.jpg', source: '#work-manchu' }
   ],
   languages: [
     [['雅思', 'IELTS'], ['總分 6 分，寫作 6.5 分', 'Overall 6.0, Writing 6.5']],
@@ -84,4 +94,3 @@ window.resumeData = {
     {label: ['程式碼主頁', 'GitHub profile'], value: '@Kevin-kd-23', href: 'https://github.com/Kevin-kd-23'}
   ]
 };
-
