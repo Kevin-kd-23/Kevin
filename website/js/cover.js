@@ -1,6 +1,103 @@
 'use strict';
 
 (() => {
+  const hero = document.querySelector('.hero');
+  // The sticky masthead can change height when the viewport or font size changes.
+  function fitCover() {
+    hero.style.setProperty('--mast-height', head.getBoundingClientRect().height + 'px');
+  }
+  fitCover();
+  new ResizeObserver(fitCover).observe(head);
+
+  // A temporary copy flies apart. The original text keeps its position and
+  // remains intact for the finder, copying, assistive technology and print.
+  function scatterLetters(ink, text = ink.textContent, range = 1) {
+    const letters = Array.from(text);
+    const layer = document.createElement('span');
+    layer.className = 'burst-letters';
+    layer.setAttribute('aria-hidden', 'true');
+    letters.forEach((glyph,i) => {
+      const piece = document.createElement('span');
+      piece.dataset.glyph = glyph;
+      const offset = (i - (letters.length - 1) / 2) * Math.min(1, 9 / letters.length) * range;
+      const vertical = (i % 2 ? -1 : 1) * (.36 + (i % 3) * .14) * range;
+      piece.style.setProperty('--flight', 'translate(' + offset * .24 + 'em,' + vertical + 'em) rotate(' + (offset * 7 + vertical * 24) + 'deg)');
+      layer.append(piece);
+    });
+    ink.classList.add('scattering');
+    ink.append(layer);
+    const restore = () => {
+      if (!layer.isConnected) return;
+      ink.classList.remove('scattering');
+      layer.remove();
+    };
+    layer.lastElementChild.addEventListener('animationend', restore, {once:true});
+    layer.lastElementChild.addEventListener('animationcancel', restore, {once:true});
+    return restore;
+  }
+
+  function mountIdentity() {
+    const lines = Array.from(hero.querySelectorAll('#name > span, .byline span[lang]'));
+    let pull, restore;
+    const animations = [];
+    const transform = (x,y) => 'translate(' + x + 'px,' + y + 'px) rotate(' + x * .045 + 'deg)';
+    function reset() {
+      restore?.();
+      for (const anim of animations.splice(0)) anim.cancel();
+      if (pull?.node.hasPointerCapture(pull.id)) pull.node.releasePointerCapture(pull.id);
+      pull = null;
+      for (const line of lines) line.style.removeProperty('transform');
+    }
+    function release(event) {
+      if (event.pointerId !== pull?.id) return;
+      const {node, dx, dy, moved, weights} = pull;
+      pull = null;
+      if (!moved && event.type === 'pointerup') {
+        const signature = node.matches('#name [lang=en]');
+        restore = scatterLetters(node, node.textContent + (signature ? '.' : ''), signature ? .44 : 1);
+      }
+      lines.forEach((line,i) => {
+        line.style.removeProperty('transform');
+        if (!moved && event.type !== 'pointerup') return;
+        const x = moved ? dx * weights[i] : (line === node ? 14 : (i % 2 ? 38 : -38)) * weights[i];
+        const y = moved ? dy * weights[i] : (line === node ? 12 : (i < lines.indexOf(node) ? -56 : 56)) * weights[i];
+        const trail = [1,-.16,.045,0];
+        if (!moved) trail.unshift(0);
+        animations.push(line.animate(trail.map(n => ({transform:transform(x*n,y*n), easing:'ease-out'})),
+          {duration:moved ? 480 : 620}));
+      });
+    }
+    for (const line of lines) {
+      line.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || reducedMotion.matches) return;
+        reset();
+        const weights = lines.map(other => {
+          const r = other.getBoundingClientRect();
+          const distance = Math.hypot(event.clientX-r.left-r.width/2, event.clientY-r.top-r.height/2);
+          return other === line ? 1 : .64 * Math.exp(-distance / 180);
+        });
+        pull = {node:line, id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, dy:0, weights};
+        line.setPointerCapture(event.pointerId);
+      });
+      line.addEventListener('pointermove', event => {
+        if (event.pointerId !== pull?.id) return;
+        const dx = event.clientX - pull.x, dy = event.clientY - pull.y;
+        if (!pull.moved && Math.hypot(dx,dy) < 6) return;
+        pull.moved = true;
+        pull.dx = Math.max(-160, Math.min(160,dx));
+        pull.dy = Math.max(-160, Math.min(160,dy));
+        lines.forEach((item,i) => {
+          item.style.transform = transform(pull.dx*pull.weights[i], pull.dy*pull.weights[i]);
+        });
+      });
+      for (const type of ['pointerup','pointercancel','lostpointercapture']) line.addEventListener(type, release);
+    }
+    reducedMotion.addEventListener('change', reset);
+    window.addEventListener('blur', reset);
+    window.addEventListener('resize', reset);
+  }
+  mountIdentity();
+
   function mountTypePoster() {
     const poster = byId('type-poster');
     const stack = poster.querySelector('.poster-stack');
@@ -10,7 +107,7 @@
     const packedScale = .53;
     const releaseAt = .83;
     let frame = 0, last = 0, active = false;
-    let cursor = null, wave = null, pull = null, suppressTap = false;
+    let wave = null, pull = null, suppressTap = false;
     const star=poster.querySelector('.paper-star');
     function releaseStar() {
       star.style.removeProperty('translate');
@@ -28,9 +125,7 @@
         const anchor = w.node.getBoundingClientRect();
         w.cx = anchor.left + anchor.width / 2 - box.left;
         w.cy = anchor.top + anchor.height / 2 - box.top;
-        w.radius = Math.min(160, Math.max(78, anchor.width * .7 + 45));
-        const thought = w.node.closest('.poster-thought');
-        const rotation = thought ? getComputedStyle(thought).transform : 'none';
+        const rotation = getComputedStyle(w.node.parentElement).transform;
         const matrix = rotation === 'none' ? null : new DOMMatrixReadOnly(rotation);
         w.cos = matrix?.a ?? 1;
         w.sin = matrix?.b ?? 0;
@@ -86,15 +181,10 @@
 
       let moving = false;
       const drag = .75 ** dt;
-      if (wave && now - wave.start > 1000) wave = null;
+      if (wave && now - wave.start > 1050) wave = null;
       for (const w of words) {
         const cx = w.cx + w.dropX * pile, cy = w.cy + w.dropY * pile;
-        const dx = cursor ? cx - (cursor.x - box.left) : 0;
-        const dy = cursor ? cy - (cursor.y - box.top) : 0;
-        const dist = Math.max(1, Math.hypot(dx, dy));
-        const proximity = cursor ? Math.max(0, 1 - dist / w.radius) : 0;
-        let tx = dx / dist * proximity * 19, ty = dy / dist * proximity * 19;
-        let tr = proximity * (dx < 0 ? -7 : 7);
+        let tx = 0, ty = 0, tr = 0;
         if (pull) {
           const d = Math.hypot(cx - pull.x, cy - pull.y);
           const weight = pull.handle ? Math.exp(-d/(box.width*.42))*.62
@@ -108,10 +198,14 @@
         if (wave) {
           const wx = cx - wave.x, wy = cy - wave.y;
           const radius = Math.max(1, Math.hypot(wx, wy));
-          const phase = (now - wave.start - radius * .55) / 420;
+          const phase = (now - wave.start - radius * .29) / 590;
           if (phase > 0 && phase < 1) {
             const pulse = Math.sin(phase * Math.PI * 2) * (1 - phase) * wave.power;
-            tx += wx / radius * pulse; ty += wy / radius * pulse; tr += pulse * .35;
+            // A hit on the very centre of a word still needs a direction.
+            const direct = radius < 12;
+            tx += (direct ? -.35 : wx / radius) * pulse;
+            ty += (direct ? -.94 : wy / radius) * pulse;
+            tr += pulse * (wx < 0 ? -.26 : .26);
           }
         }
         w.vx = (w.vx + (tx - w.x) * .12 * dt) * drag;
@@ -145,19 +239,37 @@
       const r = poster.getBoundingClientRect();
       return { x: event.clientX - r.left, y: event.clientY - r.top };
     }
+
+    let restore;
+    function reassemble() {
+      restore?.();
+      restore = null;
+    }
+    function scatterAt(point) {
+      if (pile > .15) return;
+      const box = poster.getBoundingClientRect();
+      const hit = words.find(({ink}) => {
+        const r = ink.getBoundingClientRect();
+        return r.height > 28 && point.x >= r.left - box.left && point.x <= r.right - box.left
+          && point.y >= r.top - box.top && point.y <= r.bottom - box.top;
+      });
+      if (!hit) return;
+      restore = scatterLetters(hit.ink);
+    }
     // A light pull on one word carries its neighbours and springs back on release.
     poster.addEventListener('pointerdown',event=>{
       suppressTap=false;
       if (reducedMotion.matches || !event.isPrimary || event.button!==0 || event.target.closest('.poster-eyes')) return;
+      reassemble();
       const point=localPoint(event);
       if (geometryDirty) measure(poster.getBoundingClientRect());
       const dist=w=>Math.hypot(w.cx+w.dropX*pile-point.x,w.cy+w.dropY*pile-point.y);
-      const word=words.reduce((a,b)=>dist(a)<dist(b)?a:b);
+      const word=(!pile && words.find(w=>w.node===event.target)) || words.reduce((a,b)=>dist(a)<dist(b)?a:b);
       const r=star.getBoundingClientRect();
       const handle=Math.hypot(event.clientX-r.left-r.width/2,event.clientY-r.top-r.height/2) <= r.width*.6;
       pull={...point,word,id:event.pointerId,dx:0,dy:0,handle};
       poster.setPointerCapture(event.pointerId);
-      cursor=wave=null;
+      wave=null;
       wake();
     });
     poster.addEventListener('pointermove',event=>{
@@ -178,30 +290,28 @@
       }
       wake();
     });
-    poster.addEventListener('lostpointercapture',event=>{
+    function releasePull(event) {
       if (pull?.id!==event.pointerId) return;
       pull=null;
       releaseStar();
       poster.removeAttribute('data-pulling');
       wake();
-    });
+    }
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+      poster.addEventListener(type, releasePull);
+    }
 
-    poster.addEventListener('pointermove', event => {
-      if (pull) return;
-      if (reducedMotion.matches || event.pointerType === 'touch') return;
-      cursor = { x: event.clientX, y: event.clientY };
-      const point = localPoint(event);
-      if (!wave || (performance.now() - wave.start > 220 && Math.hypot(point.x-wave.x, point.y-wave.y) > 52)) ripple(point, 10);
-      wake();
-    });
-    poster.addEventListener('pointerleave', () => { cursor = null; wake(); });
     function press(point) {
       if (reducedMotion.matches) {
         if (geometryDirty) measure(poster.getBoundingClientRect());
         const distance = w => Math.hypot(w.cx-point.x, w.cy-point.y);
         const nearest = words.reduce((a,b) => distance(a) < distance(b) ? a : b);
         nearest.node.classList.toggle('is-lit');
-      } else ripple(point, 34);
+      } else {
+        reassemble();
+        scatterAt(point);
+        ripple(point, Math.min(86, poster.clientWidth * .19));
+      }
     }
     poster.addEventListener('click', event => { if (!suppressTap || !event.detail) press(localPoint(event)); suppressTap=false; });
     stack.addEventListener('keydown', event => {
@@ -211,7 +321,8 @@
     });
     function reset() {
       cancelAnimationFrame(frame);
-      frame = 0; cursor = wave = pull = null;
+      frame = 0; wave = pull = null;
+      reassemble();
       releaseStar();
       poster.removeAttribute('data-pulling');
       pile = speed = target = 0;
@@ -247,39 +358,6 @@
     });
   }
   mountTypePoster();
-
-  function mountNameGrain() {
-    const name = byId('name');
-    const lines = Array.from(name.querySelectorAll('span[lang]'));
-    const panel = name.closest('.identity');
-    for (const line of lines) {
-      line.classList.add('name-grain');
-      line.dataset.lettering = line.textContent;
-    }
-    let frame = 0;
-    let pointer;
-    panel.addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch' || reducedMotion.matches) return;
-      pointer = { x:event.clientX, y:event.clientY };
-      if (!frame) frame = requestAnimationFrame(() => {
-        frame = 0;
-        for (const line of lines) {
-          const box = line.getBoundingClientRect();
-          line.style.setProperty('--name-x', (pointer.x - box.left) + 'px');
-          line.style.setProperty('--name-y', (pointer.y - box.top) + 'px');
-        }
-      });
-    });
-    panel.addEventListener('pointerleave', () => {
-      cancelAnimationFrame(frame); frame = 0;
-      for (const line of lines) {
-        line.style.removeProperty('--name-x');
-        line.style.removeProperty('--name-y');
-      }
-    });
-    new IntersectionObserver(([entry]) => name.toggleAttribute('data-resting', !entry.isIntersecting)).observe(name);
-  }
-  mountNameGrain();
 
   function mountPosterEyes() {
     const eyes = document.querySelector('.poster-eyes');

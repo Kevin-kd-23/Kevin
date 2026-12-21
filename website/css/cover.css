@@ -39,24 +39,6 @@
 @media (prefers-reduced-motion:reduce) { .type-word.is-lit { color:#ffdf89 } }
 @media print { #type-poster { display:none } }
 
-/* A second impression of the name carries the grain. The underlying type stays still. */
-@property --name-phase { syntax:"<length>"; inherits:false; initial-value:0px }
-@keyframes name-water { to { --name-phase:48px } }
-@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  @supports ((background-clip:text) and (mask-image:radial-gradient(black,transparent))) {
-    #name .name-grain { position:relative }
-    #name .name-grain::before {
-      content:attr(data-lettering) / ""; position:absolute; inset:0; padding:.18em;
-      margin:-.18em; pointer-events:none; color:transparent;
-      background:radial-gradient(circle,#b1bbff 0 .65px,transparent 1.1px) 0 0 / 3.7px 3.9px;
-      background-clip:text; opacity:.56;
-      mask-image:repeating-radial-gradient(circle at var(--name-x,40%) var(--name-y,65%),transparent var(--name-phase),#000 calc(var(--name-phase) + 15px),transparent calc(var(--name-phase) + 40px),transparent calc(var(--name-phase) + 48px));
-      animation:name-water 4.8s linear infinite;
-    }
-    #name[data-resting] .name-grain::before { animation-play-state:paused }
-  }
-}
-
 /* A moving gaze, inspired by the installation. */
 @media screen {
   :root { --blue:#2039c5; --orange:#ff744c }
@@ -178,7 +160,7 @@
 .gift-fold img { display:block; width:100%; height:100%; object-fit:contain }
 .gift-fold::before,.gift-fold::after {
   content:""; position:absolute; inset:0 50% 0 0;
-  background:#0a3260 url("../assets/moon-box.webp?v=a6505b2eeb4d948b") 33.42% 54.82% / 414.08% 196.03% no-repeat;
+  background:#0a3260 url("../assets/moon-box.webp?v=5b17b59c00315974") 33.42% 54.82% / 414.08% 196.03% no-repeat;
   transform-origin:left; transform:rotateY(0); backface-visibility:hidden;
   transition:transform .85s cubic-bezier(.2,.73,.18,1),filter .5s;
 }

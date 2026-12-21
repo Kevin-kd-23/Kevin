@@ -88,28 +88,16 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
   function makeCover(record) {
     const cover = document.createElement('div');
     cover.setAttribute('aria-hidden','true');
-    if (record.kind === 'manchu') {
-      cover.className = 'project-art window-cover';
-      const image = document.createElement('img');
-      image.src = mediaURL(manchuCover);
-      image.alt = '';
-      cover.append(image,windowPreview,small('span',pair('畢業設計','Graduation project'),'window-label'));
-    } else {
-      if (record.kind === 'moon') {
-        cover.className = 'project-art moon-cover';
-        const poster = document.createElement('img');
-        poster.src = mediaURL('assets/moon-cover.webp');
-        poster.alt = '';
-        cover.append(poster);
-        return cover;
-      }
-      cover.className = 'project-art vr-cover';
-      const still = document.createElement('img');
-      still.src = mediaURL(record.poster || 'assets/archive404-cover.jpg');
-      still.alt = '';
-      cover.append(still,record.clip ? archiveVideo() : archivePreview,small('span',record.clip ? record.category : pair('查看完整影片','Open full video'),'vr-watch'));
-      cover.addEventListener('contextmenu',event => event.preventDefault());
-    }
+    cover.className = 'vhs-image';
+    const posters = {manchu:manchuCover,moon:'assets/moon-cover.webp',vr:'assets/archive404-cover.jpg'};
+    const image = new Image();
+    image.src = mediaURL(record.poster || posters[record.kind]);
+    image.alt = '';
+    cover.append(image);
+    if (record.clip) cover.append(archiveVideo());
+    else if (record.kind === 'manchu') cover.append(windowPreview);
+    else if (record.kind === 'vr') cover.append(archivePreview);
+    cover.addEventListener('contextmenu',event => event.preventDefault());
     return cover;
   }
   function buildArchivePlayer(host) {
@@ -314,7 +302,27 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     intro.className = 'case-intro';
     intro.append(category,title,small('p',record.description,'case-copy'));
     body.replaceChildren(intro);
-    if (record.kind === 'manchu') {
+    if (record.prototype || record.artwork) {
+      const image = new Image();
+      image.src = mediaURL(record.poster);
+      image.alt = record.title.join(' / ');
+      const plate = small('div','','vhs-plate');
+      plate.append(image);
+      body.append(plate);
+      if (record.prototype) {
+        const tryIt = link(pair('在新分頁體驗原型 ↗','Try the prototype in a new tab'),mediaURL('assets/'+record.file));
+        tryIt.className='soundscape-play';
+        tryIt.target='_blank';
+        tryIt.rel='noopener noreferrer';
+        const preview = tryIt.cloneNode(false);
+        preview.className='vhs-app';
+        preview.append(image);
+        plate.append(preview,element('small',record.note));
+        intro.append(tryIt);
+      } else {
+        enableInspection(image,[{src:record.poster,title:record.title}]);
+      }
+    } else if (record.kind === 'manchu') {
       beginVideo = buildWindowCase(body);
     } else if (record.clip) {
       const video = archiveVideo();
@@ -324,9 +332,19 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
       video.poster = mediaURL(record.poster);
       video.setAttribute('aria-label',record.title.join(' / '));
       body.classList.add('window-case');
-      body.append(video,element('h3',pair('製作筆記','Production note')),workFigure('assets/'+record.still,record.note));
-      const image = body.querySelector('figure img');
-      enableInspection(image,[{src:image.src,title:record.title}]);
+      body.append(video);
+      if (record.url) {
+        const play = link(pair('在新分頁試玩 ↗','Play in a new tab'),record.url);
+        play.target='_blank';
+        play.rel='noopener noreferrer';
+        play.className='soundscape-play';
+        intro.append(play);
+      }
+      if (record.still) {
+        body.append(element('h3',pair('製作筆記','Production note')),workFigure('assets/'+record.still,record.note));
+        const image = body.querySelector('figure img');
+        enableInspection(image,[{src:'assets/'+record.still,title:record.title}]);
+      }
       beginVideo = () => video.play().catch(() => {});
     } else if (record.kind === 'moon') {
       const spread = document.createElement('div');
@@ -378,11 +396,19 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     if (beginVideo) beginVideo();
     if (!caseOpener) setProjectAddress(record.kind);
   }
-  // A single observer pauses all covers when a dialog opens.
+  // Only the centre sleeve plays. Stop it when reading a case or leaving the shelf.
   const previewUpdates = [];
+  const gallery = byId('projects');
+  const shelf = gallery.querySelector('.vhs-shelf');
+  let inView = false;
   const dialogObserver = new MutationObserver(() => {
     for (const update of previewUpdates) update();
   });
+  dialogObserver.observe(gallery, { attributes: true, attributeFilter: ['data-active','data-turning'] });
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .45;
+    for (const update of previewUpdates) update();
+  },{threshold:[0,.45]}).observe(shelf);
   for (const dialog of document.querySelectorAll('dialog')) {
     dialogObserver.observe(dialog, { attributes: true, attributeFilter: ['open'] });
   }
@@ -391,31 +417,24 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     const button = document.createElement('button');
     button.className = 'project-card';
     button.setAttribute('aria-haspopup','dialog');
-    const foot = document.createElement('div');
-    foot.className = 'project-foot';
-    const mark = small('span','↗','open-mark');
-    mark.setAttribute('aria-hidden','true');
-    button.setAttribute('aria-label',[...record.title,...record.category].join(' / '));
-    foot.append(element('strong',record.title),small('span',record.category,'work-medium'),mark);
-    button.append(makeCover(record),foot);
-    button.addEventListener('click',() => showCase(i));
+    button.setAttribute('aria-label',['查看作品', 'View work', ...record.title,...record.category].join(' / '));
+    button.append(makeCover(record));
+    button.addEventListener('click',() => {
+      const origin = button.getBoundingClientRect();
+      showCase(i);
+      if (reducedMotion.matches || !origin.width || origin.bottom < 0 || origin.top > innerHeight) return;
+      const box = caseDialog.getBoundingClientRect();
+      const inset = [origin.top-box.top, box.right-origin.right, box.bottom-origin.bottom, origin.left-box.left];
+      caseDialog.animate([{clipPath:'inset('+inset.map(n=>Math.max(0,n)+'px').join(' ')+')'},
+        {clipPath:'inset(0px)'}],{duration:520, easing:'cubic-bezier(.65,0,.18,1)'});
+    });
     const exhibit = document.createElement('article');
     exhibit.className = 'exhibit';
     exhibit.id = 'work-' + record.kind;
+    exhibit.dataset.kind = record.kind;
     exhibit.append(button);
     if (record.clip) enableCoverPreview(button.querySelector("video"),record.clip);
     byId('cases').append(exhibit);
-    const entry = link(record.title,'#'+exhibit.id);
-    if (record.clip) {
-      entry.className = 'chapter-entry';
-      const duration = small('span', '0:'+String(record.duration).padStart(2,'0'), 'entry-duration');
-      entry.append(duration);
-    } else {
-      const numeral = small('span',String(i+1).padStart(2,'0'),'work-number');
-      numeral.setAttribute('aria-hidden','true');
-      entry.prepend(numeral);
-    }
-    byId('project-index').append(entry);
   });
   function stepCase(by) {
     showCase((activeCase+by+caseRecords.length)%caseRecords.length);
@@ -436,18 +455,21 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     video.preload = 'none';
     const cover = video.parentElement;
     const toggle = document.createElement('button');
-    toggle.className = 'vr-preview-toggle';
-    cover.closest('.exhibit').append(toggle);
-    let inView = false;
+    toggle.className = 'vhs-preview';
+    const exhibit = cover.closest('.exhibit');
+    toggle.dataset.preview=exhibit.dataset.kind;
+    toggle.hidden=true;
+    shelf.append(toggle);
     let userPaused = reducedMotion.matches;
     function updateToggle() {
       const paused = video.paused;
-      toggle.textContent = paused ? '▶' : 'Ⅱ';
+      toggle.dataset.paused = paused;
       toggle.setAttribute('aria-label',paused ? '播放預覽 / Play preview' : '暫停預覽 / Pause preview');
       toggle.title = toggle.getAttribute('aria-label');
     }
     function syncPreview() {
-      if (!inView || userPaused || document.hidden || document.querySelector('dialog[open]')) {
+      if (!inView || gallery.hasAttribute('data-turning') || gallery.dataset.active !== exhibit.dataset.kind ||
+          userPaused || document.hidden || document.querySelector('dialog[open]')) {
         video.pause();
         return;
       }
@@ -463,10 +485,6 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     video.addEventListener('play',updateToggle);
     video.addEventListener('pause',updateToggle);
     updateToggle();
-    new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= .45;
-      syncPreview();
-    },{threshold:[0,.45]}).observe(cover);
     previewUpdates.push(syncPreview);
     reducedMotion.addEventListener('change',() => { userPaused = reducedMotion.matches; syncPreview(); });
     document.addEventListener('visibilitychange',syncPreview);

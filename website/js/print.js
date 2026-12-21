@@ -65,7 +65,7 @@
     secondPage.append(job);
   }
   secondPage.append(printHeading('精選作品','Selected work'));
-  for (const record of caseRecords.filter(record => !record.clip)) {
+  for (const record of caseRecords.filter(record => Object.hasOwn(printDescriptions,record.kind))) {
     const project=document.createElement('article');
     project.append(small('h3',record.title,'compact'),element('p',printDescriptions[record.kind] || record.description));
     if (record.url) project.append(link(record.url,record.url));

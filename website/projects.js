@@ -61,8 +61,6 @@ const { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDeta
       category:pair('VR 遊戲 · 第一人稱空間敘事','VR game · First-person spatial storytelling'),
       description:pair('我從親自掃描的咖啡館出發，把梵高的房間、紅屋頂庭院和 Phillies 咖啡館串成三關。玩家透過插花、尋人和倒咖啡，逐步完成記憶歸檔。', 'I built three connected levels around a café I scanned. The player arranges sunflowers, searches a rooftop courtyard and pours coffee at Phillies to piece together a memory.') };
 
-  // The same records drive the gallery, search, deep links and print.
-  const caseRecords = [manchuProject, moonProject, archiveProject, ...archiveChapters];
   const archivePreviewUrl = 'assets/archive404-preview.webm';
 
   const archiveScenes = [
@@ -116,6 +114,26 @@ const { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDeta
     clip: 'assets/aigc-soundscape.webm',
     poster: 'assets/aigc-soundscape.jpg'
   };
+
+  // Reuse the skill pages' originals. Packaging and the three making-of
+  // studies already belong to complete cases on the shelf.
+  const artworkNotes = {
+    'nice-spring':pair('紅色的新春圖案沿着牙膏管排列，外圈的橙色花紋把視線帶回中央。','Red New Year motifs run down the toothpaste tube. An orange floral border draws the eye back to the centre.'),
+    'autumn-equinox':pair('「秋」字的筆畫圍出一扇窗，露出金黃色的秋景。','The strokes of 秋, the Chinese character for autumn, frame a glimpse of gold.'),
+    'buddha-study':pair('深紅色背景襯托出人物輪廓，亮部集中在頭飾、肩膀和手臂。','Deep red frames the figure in this study. Light falls across the headdress, shoulders and arms.')
+  };
+  const prints = Object.values(skillArtwork).flat().filter(item=>!item.project).map(item=>{
+    const kind = item.file.split('.')[0];
+    return {kind, title:item.title, category:item.caption, description:artworkNotes[kind] || item.caption,
+      poster:'assets/'+item.file, artwork:true};
+  });
+  const caseRecords = [
+    manchuProject, moonProject, archiveProject, ...archiveChapters,
+    { ...soundscape, kind:'soundscape', category:pair('AIGC · 聲音探索遊戲','AIGC · Sound exploration game'), duration:43 },
+    { ...skillPrototypes['adobe-xd'], kind:'healthguard', category:pair('Adobe XD · 互動原型','Adobe XD · Interactive prototype'),
+      poster:'assets/healthguard.jpg', prototype:'adobe-xd' },
+    ...prints
+  ];
 
   return { caseRecords, archiveChapters, archiveScenes, archivePreviewUrl, moonDetails, windowFilms, windowProcess, manchuCover, installationPhoto, manchuProject, printDescriptions, skillArtwork, skillPrototypes, soundscape };
 })();

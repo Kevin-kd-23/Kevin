@@ -63,7 +63,10 @@
     if (/generative ai|生成式\s*ai|aigc/.test(keywords)) keywords += ' aigc generative ai 生成式ai 生成式 ai';
     entries.push({ label, text:keywords, target, open });
   }
-  for (const [i,record] of caseRecords.entries()) addResult(record.title, byId('projects'), record.description.join(' '), () => showCase(i));
+  for (const [i,record] of caseRecords.entries()) {
+    if (record.prototype) continue; // Keep the original prototype search result.
+    addResult(record.title,byId('projects'),[...record.category,...record.description].join(' '),()=>showCase(i));
+  }
   for (const skill of skills) {
     const prototype = skillPrototypes[skill.slug];
     if (!prototype) continue;
@@ -157,11 +160,11 @@
         scheduleReading();
       });
     });
-    // Keep the lower blocks in reading order across all screen sizes.
-    const study=document.createElement('div');
-    study.className='academic';
-    study.append(byId('education'),byId('languages'));
-    grid.replaceChildren(experience,byId('skills'),byId('about'),study,byId('strengths'),byId('interests'));
+    // Keep the actual content, controls and anchor IDs in document flow.
+    const chapters=[experience,byId('skills'),byId('about'),byId('education'),byId('strengths'),byId('contact')];
+    byId('education').append(byId('languages'));
+    byId('strengths').append(byId('interests'));
+    grid.replaceChildren(...chapters);
     const profileButton=document.createElement('button');
     profileButton.type='button';
     profileButton.className='profile-sun';
@@ -172,7 +175,7 @@
       if (!reducedMotion.matches) profileButton.querySelector('.sun-look').animate(
         [{transform:'rotate(-7deg)'},{transform:'rotate(9deg) translateY(-15%)'},{transform:'rotate(-7deg)'}],{duration:460});
     });
-    byId('about').append(profileButton);
+    byId('about').querySelector('h2').after(profileButton);
     const hobbies=byId('interest-list');
     const cn=data.interests[0].split('、');
     const en=data.interests[1].split(/, | and /);
@@ -195,6 +198,19 @@
         icon.animate(['none',...poses[i],i===1?'rotate(360deg)':'none'].map(transform=>({transform})),{duration:640,easing:'ease-in-out'});
       });
       hobbies.append(tile);
+    });
+    chapters.forEach((chapter,i)=>{
+      const copy = document.createElement('div');
+      copy.className='drift-copy';
+      copy.append(...chapter.childNodes);
+      chapter.append(copy);
+      chapter.classList.add('drift-chapter');
+      const title = copy.querySelector('h2');
+      const label = [...title.children].map(line=>line.textContent);
+      const nav = link(String(i+1).padStart(2,'0'),'#'+chapter.id);
+      nav.setAttribute('aria-label',label.join(' / '));
+      nav.append(small('span',label,'drift-tip'));
+      byId('drift-index').append(nav);
     });
   }
   arrangeCV();

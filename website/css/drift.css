@@ -1,0 +1,254 @@
+/* The V/H/S shelf ends at the edge of the sky. The sky stays put while
+   the original CV sections, including any open details, flow over it. */
+#drift {
+  --mast:69px;
+  scroll-margin-top:calc(var(--mast) - var(--scroll-pad,90px));
+  --scene:calc(100svh - var(--mast));
+  --sky:url("../assets/drift-sky.webp?v=5b17b59c00315974");
+  --ink:#0b0b10;
+  --soft:#282b42;
+  --line:rgb(11 11 16 / .31);
+  --blue:#152992;
+  --mono:"Drift Mono",Consolas,monospace;
+  --display-face:"Drift Anton",Impact,sans-serif;
+  --pad:clamp(66px,6.2vw,140px);
+  --rim:clamp(14px,1.7vw,36px);
+  --header:clamp(25px,2vw,42px);
+  --en:clamp(12px,.98vw,18px);
+  --base:clamp(15px,1.15vw,21px);
+  --sky-x:50%;
+  position:relative; isolation:isolate; color:var(--ink);
+  background:#dcd8f4;
+  font-family:"Space Grotesk",var(--ui);
+}
+#drift .drift-view,#drift .drift-hud {
+  position:sticky; top:var(--mast); height:var(--scene);
+  font-family:var(--mono);
+}
+#drift .drift-view { overflow:hidden; background:var(--sky) var(--sky-x) center / cover no-repeat }
+.drift-hud { margin-top:calc(-1 * var(--scene)); z-index:2; pointer-events:none }
+.drift-hud :is(a,button) { pointer-events:auto }
+.drift-scene,.drift-type,.drift-scene canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.drift-dust { position:absolute; inset:0 -5%; pointer-events:none }
+.drift-dust i {
+  position:absolute; top:103%; aspect-ratio:1;
+  background:radial-gradient(closest-side,#ffffffda,#ffffff6b 50%,transparent);
+  animation:drift-speck linear infinite paused;
+}
+.drift-dust i:nth-child(4n+1) { background:#0b0b10 }
+.drifting .drift-dust i { animation-play-state:running }
+@keyframes drift-speck {
+  from { transform:translate(0,0) rotate(0) }
+  to { transform:translate(3vw,-112svh) rotate(1turn) }
+}
+#drift-sound[hidden] { display:none }
+#drift-ribbon { display:block }
+.drift-fallback {
+  display:block; position:absolute; translate:-50% -50%; font:400 15vw/1 var(--display-face);
+  text-align:center; white-space:nowrap; top:43%; left:50%;
+}
+#drift .drift-scene.rendered .drift-fallback { display:none }
+#drift-jelly {
+  display:none; position:absolute; left:0; top:0; height:100%; aspect-ratio:9/16;
+  filter:url(#drift-key); transform-origin:center; will-change:transform; object-fit:contain; pointer-events:none;
+}
+@supports (filter:url("#drift-key")) { #drift-jelly { display:block } }
+#drift-index {
+  position:absolute; left:calc(var(--rim) - 9px); top:50%; transform:translateY(-50%);
+  display:grid; align-items:center; gap:clamp(10px,3.3vh,36px);
+}
+#drift-index a {
+  position:relative; text-decoration:none; font-size:clamp(11px,.84vw,16px); letter-spacing:.035em;
+  display:grid; place-items:center; width:38px; height:27px; color:#0b0b1087;
+}
+#drift-index a:not(:last-child)::after {
+  content:""; width:3px; position:absolute; top:100%; height:clamp(10px,3.3vh,36px);
+  background:radial-gradient(circle at center,#0b0b1099 0 1px,transparent 1.6px) center/3px 33.33%;
+}
+#drift-index a:is([aria-current],:hover,:focus-visible) { color:var(--ink); font-weight:700 }
+#drift-index a[aria-current]::before {
+  content:""; position:absolute; left:0; top:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:currentColor;
+}
+.drift-tip {
+  display:none; position:absolute; left:100%; white-space:nowrap; padding:7px 13px;
+  background:var(--ink); color:white; font:500 12px/1.45 var(--ui); pointer-events:none;
+}
+#drift-index a:is(:hover,:focus-visible) .drift-tip { display:block }
+.drift-meter {
+  position:absolute; right:max(10px,.85vw); top:22%; bottom:22%;
+  width:1px; background:rgb(11 11 16 / .22);
+}
+.drift-meter i { position:absolute; inset:0 -1px auto; height:9%; background:var(--ink) }
+#drift .drift-intro {
+  position:absolute; bottom:clamp(18px,3.2svh,48px); left:50%; translate:-50% 0;
+  display:grid; justify-items:center; gap:3px; text-align:center; text-decoration:none;
+  font:650 clamp(14px,1.07vw,21px)/1.25 var(--ui); letter-spacing:.06em;
+}
+#drift .drift-intro [lang=en] { font:400 clamp(16px,min(1.49vw,2.6vh),29px)/1.18 var(--display-face); letter-spacing:.02em; text-transform:uppercase }
+.drift-intro svg { width:clamp(24px,2vw,36px); margin-bottom:6px; transition:transform .3s }
+.drift-intro:hover svg { transform:translateY(-4px) rotate(-9deg) }
+.drift-top,#drift-sound {
+  display:flex; align-items:center; justify-content:center;
+  position:absolute; bottom:var(--rim); height:clamp(34px,2.5vw,46px); border-radius:999px;
+  background:var(--ink); color:#f3f0ff; transition:translate .25s;
+}
+.drift-top { right:var(--rim); aspect-ratio:1 }
+.drift-top svg { width:49%; fill:none; stroke:currentColor; stroke-width:1.6px; stroke-linecap:round }
+.drift-top:hover,#drift-sound:hover { translate:0 -3px }
+#drift-sound { left:var(--rim); padding:0 14px; gap:9px; font:400 clamp(11px,.8vw,15px)/1 var(--mono) }
+#drift-sound b { font-weight:400 }
+#drift-sound span { display:flex; gap:2px; height:14px; align-items:center }
+#drift-sound i { width:1px; height:30%; background:currentColor }
+#drift-sound[aria-pressed=true] i { animation:ambient-wave 1.15s ease-in-out infinite alternate }
+#drift-sound[aria-pressed=true] i:nth-child(2n) { animation-delay:-.9s }
+#drift-sound[aria-pressed=true] i:nth-child(3n) { animation-delay:-.43s }
+@keyframes ambient-wave { to { height:100% } }
+
+/* Every chapter has a real anchor. No nested scrolling in the reading column. */
+#drift .resume-grid { display:block; padding:0; position:relative; z-index:1; pointer-events:none }
+#drift .resume-grid > .drift-chapter {
+  position:relative; padding:clamp(48px,7.7svh,112px) var(--pad); margin:0;
+  min-height:var(--scene); display:flex; flex-direction:column; justify-content:center;
+  align-items:flex-start; scroll-margin-top:calc(var(--mast) - var(--scroll-pad,90px));
+  overflow:visible; isolation:auto; background:none; box-shadow:none; clip-path:none;
+  border:0; color:var(--ink);
+}
+#drift .resume-grid > .drift-chapter:nth-child(even) { align-items:flex-end }
+#drift .drift-chapter:not(:last-child) { margin-bottom:18svh }
+#drift .drift-copy {
+  position:relative; width:min(50%,840px); pointer-events:auto; background:transparent;
+  font-size:var(--base); line-height:1.42;
+}
+#drift .drift-copy.over-jelly { text-shadow:0 0 1px #fff,0 0 3px #fff,0 0 5px #fffe }
+#drift .drift-copy button { text-shadow:inherit }
+#drift .drift-copy button:is(:hover,:focus-visible,[aria-expanded=true]) { text-shadow:none }
+#drift .section-title,#drift #contact .section-title {
+  display:grid; gap:5px; padding:0; margin:0; border:0;
+  color:var(--ink); font:700 var(--header)/1.18 var(--ui); letter-spacing:.035em;
+}
+#drift .section-title span[lang=en],#drift #contact .section-title span[lang=en] {
+  color:inherit; font:400 clamp(17px,1.45vw,29px)/1.15 var(--display-face); text-transform:uppercase;
+  letter-spacing:.028em; margin:0; animation:none;
+}
+#drift .experience-head,#drift .skills-heading { padding:0 0 clamp(15px,1.3vw,28px); border-bottom:1.5px solid }
+#drift #toggle-roles {
+  padding:7px 14px 7px 32px; font-size:clamp(12px,.92vw,17px);
+  border:1px solid; border-radius:100px; color:var(--ink); font-weight:600; background:none;
+}
+#drift #toggle-roles::before { width:6px; height:6px }
+#drift #toggle-roles span[lang=en] { font-size:.83em }
+#drift #toggle-roles:is(:hover,:focus-visible,[aria-expanded=true]),
+#drift #skills .skill-controls button:is(:hover,:focus-visible) { background:var(--ink); color:#f9f6ff; border-color:var(--ink) }
+#drift #roles { --mark:clamp(35px,3.45vw,69px); --gutter:clamp(11px,1.3vw,26px) }
+#drift #roles summary {
+  grid-template-columns:var(--mark) minmax(0,1fr); gap:6px var(--gutter); padding:clamp(13px,1.9svh,26px) 36px clamp(13px,1.9svh,26px) 0;
+}
+#drift #roles .ink-icon { filter:grayscale(1) contrast(1.3); background:transparent }
+#drift #roles :is(details[open],summary:hover) .ink-icon { filter:none }
+#drift #roles .period { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; font:400 clamp(11px,.82vw,15px)/1.44 var(--mono) }
+#drift #roles .period span[lang=en] { font-size:1em }
+#drift #roles summary strong { font-size:1.04em; line-height:1.4 }
+#drift #roles summary strong [lang=en] { font-size:.89em; line-height:1.28; color:var(--soft) }
+#drift #roles summary::after { color:inherit; font-weight:400; font-size:23px; height:30px; width:30px; top:50%; margin:0; translate:0 -50% }
+#drift #roles details[open]>summary::after,#drift #roles summary:is(:hover,:focus-visible)::after { color:white; background:var(--ink) }
+#drift #roles details>ul,#drift #undergrad { font-size:.95em; line-height:1.55 }
+#drift #roles details>ul { margin-left:calc(var(--mark) + var(--gutter)) }
+#drift #roles li [lang=en],#drift #undergrad li [lang=en] { margin-top:4px; font-size:.95em }
+#drift #skills .skill-controls button { height:38px; width:38px; border-color:#0b0b1070 }
+#drift #skills #skill-hint { font-size:clamp(12px,.86vw,16px); margin:11px 0 13px }
+#drift #tools { grid-auto-rows:minmax(clamp(58px,8.35svh,98px),1fr) }
+#drift #tools .skill-row { padding:6px 2px; gap:10px }
+#drift #tools .skill-row:is(:hover,:focus-within) { background:transparent }
+#drift #tools dt { font-size:1em; gap:clamp(10px,1.1vw,21px) }
+#drift #tools dt img { width:clamp(60px,min(6vw,10svh),112px) }
+#drift #tools a { color:var(--ink); font-size:clamp(12px,.87vw,16px) }
+#drift #tools a::after { color:inherit }
+#drift #tools a:hover { color:var(--blue) }
+#drift #bio {
+  border-top:1px solid; margin:clamp(18px,2vw,32px) 0 0; padding-top:clamp(18px,2vw,32px);
+  font:500 clamp(17px,1.46vw,26px)/1.75 var(--ui); letter-spacing:.015em;
+}
+#drift #about #bio span[lang=en] { margin-top:1.2em; color:var(--soft); font:400 .95em/1.52 "Space Grotesk",var(--ui); letter-spacing:-.015em }
+#drift .profile-sun { inset:0 0 auto auto; width:clamp(54px,4.6vw,78px); transform:none; color:white }
+#drift .profile-sun .sun-look { top:37% }
+#drift .profile-sun .sun-rays { background:var(--profile-sun,#0b0b10) }
+#drift #schools { border-top:1px solid; margin-top:20px }
+#drift #schools dt,#drift #schools dd { padding-left:0 }
+#drift #schools dt { font-size:1.15em; padding-top:18px }
+#drift #schools dt::before { display:none }
+#drift #schools dd { font-size:1em; color:var(--ink); padding-bottom:18px }
+#drift #schools dd [lang=en] { font-size:.93em }
+#drift #education summary { font-size:.91em; color:var(--ink); font-weight:550 }
+#drift #languages,#drift #interests { display:block; padding:0; border:0; margin:clamp(28px,4svh,64px) 0 0 }
+#drift :is(#languages,#interests) h2 { font-size:1.22em }
+#drift :is(#languages,#interests) h2 span[lang=en] { font-size:clamp(15px,1.1vw,20px) }
+#drift #language-list { border-top:1px solid var(--line); padding-top:15px; margin-top:15px }
+#drift #language-list dd { font-size:.94em; color:var(--ink) }
+#drift #strength-list { border-top:1px solid; margin-top:20px }
+#drift #strength-list li { font-size:1em; padding:clamp(11px,1.6vh,24px) 0 clamp(11px,1.6vh,24px) 2.7em; line-height:1.35 }
+#drift #strength-list li::before { font:400 .94em/1.4 var(--mono); color:var(--ink); top:clamp(11px,1.6vh,24px) }
+#drift #strength-list li [lang=en] { margin-top:3px }
+#drift #interest-list { margin-top:18px }
+#drift #interest-list .ink-icon { width:clamp(40px,4vw,70px); margin-bottom:6px; filter:grayscale(1) contrast(1.2) }
+#drift #interest-list button:is(:hover,:focus-visible) .ink-icon { filter:none }
+#drift #interest-list button { font-size:.9em }
+#drift #contact #links { margin-top:clamp(24px,3vw,48px); grid-template-columns:.77fr 1.5fr; border-color:var(--line) }
+#drift #contact #links>* { border-color:var(--line); padding-block:clamp(14px,2.3vh,32px) }
+#drift #contact #links strong { font-size:.95em }
+#drift #contact #links a { font:600 clamp(16px,1.6vw,31px)/1.4 "Drift Outfit",var(--ui); color:var(--ink); padding-right:1.45em; position:relative; letter-spacing:-.01em }
+#drift #contact #links a::after { position:absolute; right:0; content:"↗"; font-family:var(--ui); font-weight:400 }
+#drift #contact #links a:is(:hover,:focus-visible) { color:var(--blue) }
+#drift #contact .copy { color:var(--ink); border:1px solid; border-radius:40px; padding:10px 20px; font-size:.9em; margin-top:24px }
+#drift #contact .copy[hidden] { display:none }
+#drift #contact .copy:is(:hover,:focus-visible) { background:var(--ink); color:white }
+#drift [id]:target { outline-offset:3px }
+
+@media (min-width:861px) and (max-width:1700px) {
+  #drift-sound { width:min(76px,calc(var(--pad) - var(--rim) - 7px)); padding:0; gap:5px }
+  #drift-sound span { gap:1px }
+}
+@media (min-width:861px) and (max-width:1020px) {
+  #drift-sound span { display:none }
+}
+@media (max-width:1050px) {
+  #drift { --pad:5.9vw; --rim:10px }
+  #drift .drift-copy { width:52% }
+  #drift #roles .ink-icon { display:none }
+  #drift #roles summary { grid-template-columns:1fr }
+  #drift #roles details>ul { margin-left:0 }
+}
+@media (max-width:860px) {
+  #drift { --phone-art:min(39svh,69vw); --pad:max(22px,6vw); --rim:15px }
+  #drift-index { display:none }
+  #drift .drift-meter { right:7px }
+  #drift .resume-grid > .drift-chapter { min-height:var(--scene); justify-content:flex-start; padding-block:var(--phone-art) 84px }
+  #drift .drift-chapter:not(:last-child) { margin-bottom:5svh }
+  #drift .drift-copy { width:100% }
+  #drift .drift-intro { bottom:65px }
+  #drift .drift-hud.reading :is(#drift-sound,.drift-top):not(:focus-visible) {
+    opacity:0; pointer-events:none;
+  }
+  #drift #tools a { padding-right:0 }
+  #drift #tools a::after { display:none }
+  #drift #skills .skill-controls button { width:42px; height:42px }
+  #drift .drift-view { z-index:0 }
+  #drift .drift-copy { padding-block:2px }
+  #drift #contact #links a { font-size:clamp(15px,3.9vw,21px) }
+  #drift #contact #links { grid-template-columns:.8fr 1.75fr; column-gap:10px }
+  #drift #contact #links strong { font-size:.8em }
+  #drift #toggle-roles { font-size:11px; padding-left:25px }
+  #drift #toggle-roles::before { left:11px }
+  #drift #contact .copy { margin-top:20px }
+}
+@media (max-width:520px) {
+  #drift { --header:21px; --base:14px }
+  #drift .experience-head { flex-wrap:wrap }
+  #drift #tools dt img { width:45px }
+  #drift #interest-list button { font-size:.87em }
+  #drift #roles .period { font-size:10px }
+  #drift #language-list { grid-template-columns:1.15fr 1fr }
+}
+@media (prefers-reduced-motion:reduce) {
+  #drift-sound[aria-pressed=true] i { animation:none; height:80% }
+  #drift * { transition:none }
+}

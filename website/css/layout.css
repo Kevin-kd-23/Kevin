@@ -215,11 +215,7 @@
   }
   .poster-thought:first-child .poster-line:first-child { margin:0 0 1.3cqw; font:500 3.63cqw/1.08 var(--ui); letter-spacing:-.03em }
   .poster-thought:first-child .poster-line:nth-child(2) { margin-left:-.5cqw }
-  .poster-thought:first-child .poster-line:nth-child(3) {
-    font:italic 400 26cqw/.84 var(--display); letter-spacing:-.064em; padding-right:2.5cqw; justify-content:flex-end;
-    margin-top:1.55cqw; transform:rotate(-3deg)
-  }
-  .poster-thought:first-child .poster-line:last-child { font-size:19.1cqw; justify-content:flex-end; gap:.18em; margin-top:.4cqw; padding-right:1cqw }
+  .poster-thought:first-child .poster-line:nth-child(n+3) { font-size:19.1cqw; justify-content:flex-end; gap:.23em; margin-top:3.7cqw; padding-right:1cqw }
   .poster-eyes { width:19cqw; top:6cqw; right:7.6cqw; transform:rotate(9deg) }
   #type-poster .paper-star { left:5.9cqw; top:55%; bottom:auto; width:12cqw; background:repeating-conic-gradient(from -6deg,var(--poster-accent) 0 15deg,transparent 15deg 36deg); border-radius:50% }
   .poster-thought:not(:first-child) { padding-top:2.5cqw }

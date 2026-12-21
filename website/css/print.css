@@ -44,3 +44,4 @@
   .print-page article :is(h3,li,p) > span[lang] { text-wrap:balance }
   .print-page article li > span[lang=zh-HK] { letter-spacing:-.023em }
 }
+@media print { .portrait-scene { display:none } }
