@@ -91,7 +91,8 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     cover.className = 'vhs-image';
     const posters = {manchu:manchuCover,moon:'assets/moon-cover.webp',vr:'assets/archive404-cover.jpg'};
     const image = new Image();
-    image.src = mediaURL(record.poster || posters[record.kind]);
+    image.decoding = 'async';
+    image.dataset.cover = mediaURL(record.poster || posters[record.kind]);
     image.alt = '';
     cover.append(image);
     if (record.clip) cover.append(archiveVideo());
@@ -461,6 +462,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     toggle.hidden=true;
     shelf.append(toggle);
     let userPaused = reducedMotion.matches;
+    let pending;
     function updateToggle() {
       const paused = video.paused;
       toggle.dataset.paused = paused;
@@ -468,17 +470,25 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
       toggle.title = toggle.getAttribute('aria-label');
     }
     function syncPreview() {
+      clearTimeout(pending);
       if (!inView || gallery.hasAttribute('data-turning') || gallery.dataset.active !== exhibit.dataset.kind ||
           userPaused || document.hidden || document.querySelector('dialog[open]')) {
         video.pause();
         return;
       }
+      if (video.hasAttribute('src')) return playPreview();
+      // Passing over a sleeve while scrubbing must not start a full film.
+      pending=setTimeout(playPreview,180);
+    }
+    function playPreview() {
       if (!video.hasAttribute('src')) video.src = mediaURL(url);
       if (video.paused) video.play().catch(updateToggle);
     }
     toggle.addEventListener('click',() => {
       userPaused = !video.paused;
-      syncPreview();
+      clearTimeout(pending);
+      if (userPaused) video.pause();
+      else playPreview();
     });
     video.addEventListener('playing',() => cover.classList.add('has-frame'));
     video.addEventListener('error',() => cover.classList.remove('has-frame'));

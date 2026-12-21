@@ -3,6 +3,8 @@
 (() => {
   const video = document.getElementById('cybernetic');
   const hero = video.closest('.hero');
+  const scene = video.parentElement;
+  const still = scene.querySelector('img');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   // The supplied clip turns from profile to front, then right and holds.
   // Times mark the three poses in this particular recording.
@@ -28,6 +30,11 @@
 
   function follow(event) {
     if (!active || motion.matches || !event.isPrimary || document.hidden) return;
+    if (document.querySelector('dialog[open]') || event.target.closest?.('a,button')) return;
+    if (!video.hasAttribute('src') && !video.error) {
+      video.preload = 'auto';
+      video.src = mediaURL('assets/cybernetic.mp4');
+    }
     clearTimeout(touchTimer);
     const box = video.getBoundingClientRect();
     const centre = box.left + box.width * .7;
@@ -48,10 +55,26 @@
   }
 
   // Let each seek finish before requesting another frame, including on slow decoders.
-  video.addEventListener('loadedmetadata', requestPose);
-  video.addEventListener('seeked', requestPose);
-  video.addEventListener('error', () => hero.classList.add('portrait-missing'));
-  if (video.error) hero.classList.add('portrait-missing');
+  // The still and video have the same crop. Do not expose the decoder's
+  // blank first frame or hide the still when the connection fails.
+  video.addEventListener('loadedmetadata', () => { video.currentTime=rest; });
+  video.addEventListener('seeked', () => {
+    if (video.readyState>=2 && (!motion.matches || !still.naturalWidth)) scene.classList.add('is-live');
+    requestPose();
+  });
+  video.addEventListener('error', () => {
+    scene.classList.remove('is-live');
+    if (still.complete && !still.naturalWidth) hero.classList.add('portrait-missing');
+  });
+  function recoverStill() {
+    if (video.error) hero.classList.add('portrait-missing');
+    else if (!video.hasAttribute('src')) {
+      video.preload='auto';
+      video.src=mediaURL('assets/cybernetic.mp4');
+    }
+  }
+  still.addEventListener('error',recoverStill);
+  if (still.complete && !still.naturalWidth) recoverStill();
   new IntersectionObserver(([entry]) => {
     active = entry.isIntersecting;
     if (active) requestPose();
@@ -65,5 +88,8 @@
     if (event.pointerType !== 'touch') relax();
   });
   document.addEventListener('visibilitychange', relax);
-  motion.addEventListener('change', relax);
+  motion.addEventListener('change', () => {
+    scene.classList.toggle('is-live',!motion.matches && !video.error && video.readyState>=2);
+    relax();
+  });
 })();

@@ -280,7 +280,7 @@
       if (!jelly.hasAttribute('poster')) jelly.poster=mediaURL('assets/drift-still.webp');
       queueRead();
     } else setAudio(false);
-    if (visible && !reducedMotion.matches) {
+    if (visible && !reducedMotion.matches && !navigator.connection?.saveData) {
       if (!jelly.hasAttribute('src')) jelly.src=mediaURL('assets/drift-jelly.mp4');
       jelly.muted=true;
       jelly.play().catch(()=>{ /* Autoplay restrictions leave the keyed poster in place. */ });

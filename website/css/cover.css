@@ -160,7 +160,7 @@
 .gift-fold img { display:block; width:100%; height:100%; object-fit:contain }
 .gift-fold::before,.gift-fold::after {
   content:""; position:absolute; inset:0 50% 0 0;
-  background:#0a3260 url("../assets/moon-box.webp?v=5b17b59c00315974") 33.42% 54.82% / 414.08% 196.03% no-repeat;
+  background:#0a3260 url("../assets/moon-box.webp?v=143f0550c890ec14") 33.42% 54.82% / 414.08% 196.03% no-repeat;
   transform-origin:left; transform:rotateY(0); backface-visibility:hidden;
   transition:transform .85s cubic-bezier(.2,.73,.18,1),filter .5s;
 }

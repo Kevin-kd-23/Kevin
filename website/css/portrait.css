@@ -31,7 +31,7 @@
   pointer-events:none;
 }
 /* The head sits 70% across the original widescreen frame. */
-.portrait-scene video {
+.portrait-scene :is(video,img) {
   display:block;
   position:absolute;
   bottom:0;
@@ -44,6 +44,20 @@
   mask-image:linear-gradient(to right,transparent,#000 39% 96%,transparent),
              linear-gradient(to bottom,transparent,#000 7%);
   mask-composite:intersect;
+}
+.portrait-scene video { opacity:0; transition:opacity .16s ease-out }
+.portrait-scene.is-live video { opacity:1 }
+.portrait-scene.is-live img { visibility:hidden; transition:visibility 0s .16s }
+@media (prefers-reduced-motion:no-preference) {
+  .masthead .brand svg circle { transform-box:fill-box; transform-origin:center; animation:kevin-dot .45s ease-out }
+  .hero .portrait-scene img { animation:portrait-arrival .45s ease-out }
+  .hero #name [lang],.hero .poster-thought:first-child > .poster-line { animation:ink-arrival .45s cubic-bezier(.18,.75,.24,1) backwards }
+  .hero .poster-thought:first-child > .poster-line:nth-child(2) { animation-delay:45ms }
+  .hero .poster-thought:first-child > .poster-line:nth-child(3) { animation-delay:90ms }
+  .hero .poster-thought:first-child > .poster-line:nth-child(4) { animation-delay:135ms }
+  @keyframes portrait-arrival { from { opacity:.4 } }
+  @keyframes ink-arrival { from { opacity:.35; clip-path:inset(-25% 0 35% -25%) } to { opacity:1; clip-path:inset(-25%) } }
+  @keyframes kevin-dot { from { transform:scale(.2) } 75% { transform:scale(1.2) } }
 }
 .hero .identity { padding:0 }
 .hero .identity :is(#name,.byline) span[lang] {
@@ -109,7 +123,7 @@
 @media (min-width:621px) and (max-width:1000px) {
   .hero.wrap { grid-template-columns:53% 1fr; padding-block:30px; gap:0 }
   .portrait-scene { position:relative; grid-area:1 / 2; width:100%; min-height:44vw }
-  .portrait-scene video { right:50%; height:min(100%,110cqw) }
+  .portrait-scene :is(video,img) { right:50%; height:min(100%,110cqw) }
   .hero .identity { padding-block:24px }
   .hero #type-poster { grid-column:1 / -1; padding:3vw 4vw; border-top:1px solid }
   .hero .poster-stack { grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:0 8cqw }
@@ -131,7 +145,7 @@
   .hero.wrap { grid-template-columns:56% 44%; gap:0; padding:18px 5vw 26px }
   .hero .identity { display:contents }
   .portrait-scene { position:relative; grid-area:1 / 2; width:100%; height:43vw }
-  .portrait-scene video { right:51%; height:100% }
+  .portrait-scene :is(video,img) { right:51%; height:100% }
   .identity #name { grid-area:1 / 1; align-self:center; font-size:7vw; padding-bottom:3vw }
   .identity #name span[lang=en] { font-size:21.8vw; margin-top:.08em }
   .identity .byline,.identity .actions,.hero #type-poster { grid-column:1 / -1 }

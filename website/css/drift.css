@@ -4,7 +4,7 @@
   --mast:69px;
   scroll-margin-top:calc(var(--mast) - var(--scroll-pad,90px));
   --scene:calc(100svh - var(--mast));
-  --sky:url("../assets/drift-sky.webp?v=5b17b59c00315974");
+  --sky:url("../assets/drift-sky.webp?v=c938555a4853ad99");
   --ink:#0b0b10;
   --soft:#282b42;
   --line:rgb(11 11 16 / .31);

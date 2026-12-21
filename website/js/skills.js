@@ -13,7 +13,12 @@
       const label = viewWork;
       if (entry) writeText(term,entry);
       const cover = new Image();
-      cover.alt='';cover.src = mediaURL('assets/'+skills[index].cover);cover.draggable=false;
+      cover.alt='';
+      cover.loading='lazy';
+      cover.decoding='async';
+      cover.fetchPriority='low';
+      cover.draggable=false;
+      cover.src = mediaURL('assets/'+skills[index].cover);
       const identity=document.createElement('span');
       identity.append(...term.childNodes);
       term.append(cover,identity);

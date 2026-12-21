@@ -56,6 +56,33 @@ function createTapeDeck(gallery) {
     return {tape,front,jump:anchor,preview:shelf.querySelector('[data-preview="'+record.kind+'"]')};
   });
 
+  // The spines and fronts share one request per artwork. Warm the shelf
+  // on the first scroll towards it, or immediately on navigation intent.
+  const galleryLinks = document.querySelectorAll('a[href="#projects"]');
+  function loadCovers() {
+    arrival.disconnect();
+    for (const link of galleryLinks) {
+      link.removeEventListener('pointerenter',loadCovers);
+      link.removeEventListener('focus',loadCovers);
+      link.removeEventListener('click',loadCovers);
+    }
+    for (const img of stage.querySelectorAll('img[data-cover]')) {
+      const isActive = img.closest('.exhibit').dataset.kind === gallery.dataset.active;
+      img.fetchPriority = isActive ? 'high' : 'low';
+      img.src = img.dataset.cover;
+      delete img.dataset.cover;
+    }
+  }
+  const arrival = new IntersectionObserver(entries => {
+    if (entries.some(entry=>entry.isIntersecting)) loadCovers();
+  },{rootMargin:'300px 0px -36px'});
+  arrival.observe(gallery);
+  for (const link of galleryLinks) {
+    link.addEventListener('pointerenter',loadCovers);
+    link.addEventListener('focus',loadCovers);
+    link.addEventListener('click',loadCovers);
+  }
+
   let H, width, depth, gap, falloff;
   let position = 0, target = 0, selected = -1;
   let tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;

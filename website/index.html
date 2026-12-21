@@ -1,36 +1,15 @@
 <!doctype html>
-<html data-release="33dded471db65122" data-media="5b17b59c00315974" lang="zh-HK">
+<html data-release="1edea88b22f14eeb" data-media="ba7b15c44b763590" lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f3ec">
+  <meta name="theme-color" content="#f2f2fa">
   <meta name="description" content="鄧凱文的雙語設計履歷與作品。 Kevin’s bilingual design CV and selected work.">
   <title>鄧凱文 Kevin · 設計作品與履歷 | Design portfolio</title>
-  <link rel="stylesheet" href="styles.css?v=33dded471db65122">
-  <link rel="stylesheet" href="css/cover.css?v=33dded471db65122">
-  <link rel="stylesheet" href="css/work.css?v=33dded471db65122">
-  <link rel="stylesheet" href="css/resume.css?v=33dded471db65122">
-  <link rel="stylesheet" href="css/layout.css?v=33dded471db65122">
-  <link rel="stylesheet" href="css/portrait.css?v=33dded471db65122" media="screen">
-  <link rel="stylesheet" href="css/lettering.css?v=33dded471db65122" media="screen">
-  <link rel="stylesheet" href="css/vhs.css?v=33dded471db65122" media="screen">
-  <link rel="stylesheet" href="css/drift-fonts.css?v=33dded471db65122" media="screen">
-  <link rel="stylesheet" href="css/drift.css?v=33dded471db65122" media="screen">
-  <link rel="stylesheet" href="css/print.css?v=33dded471db65122">
-  <script defer src="data.js?v=33dded471db65122"></script>
-  <script defer src="projects.js?v=33dded471db65122"></script>
-  <script defer src="script.js?v=33dded471db65122"></script>
-  <script defer src="js/inspector.js?v=33dded471db65122"></script>
-  <script defer src="js/works.js?v=33dded471db65122"></script>
-  <script defer src="js/vhs.js?v=33dded471db65122"></script>
-  <script defer src="js/gallery.js?v=33dded471db65122"></script>
-  <script defer src="js/skills.js?v=33dded471db65122"></script>
-  <script defer src="js/resume.js?v=33dded471db65122"></script>
-  <script defer src="js/drift.js?v=33dded471db65122"></script>
-  <script defer src="js/print.js?v=33dded471db65122"></script>
-  <script defer src="js/cover.js?v=33dded471db65122"></script>
-  <script defer src="js/portrait.js?v=33dded471db65122"></script>
-  <script defer src="portfolio.js?v=33dded471db65122"></script>
+  <link rel="preload" as="font" href="assets/space-grotesk.woff2?v=0640890476fc1198" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/cybernetic-still.webp?v=b75a1bedd1b81591" fetchpriority="high">
+  <link rel="stylesheet" href="css/site.css?v=d287795eba870d80">
+  <script defer src="js/site.js?v=869be34b6b4666dc"></script>
 </head>
 <body>
   <a class="skip" href="#projects"><span lang="zh-HK">跳到作品</span><span lang="en">Skip to work</span></a>
@@ -42,14 +21,15 @@
   <main id="top">
     <section class="hero wrap" aria-labelledby="name">
       <div class="portrait-scene" aria-hidden="true">
-        <video id="cybernetic" muted playsinline preload="auto" disablepictureinpicture
-          disableremoteplayback tabindex="-1" src="assets/cybernetic.mp4"></video>
+        <img src="assets/cybernetic-still.webp?v=b75a1bedd1b81591" width="1920" height="1080" fetchpriority="high" alt="" draggable="false">
+        <video id="cybernetic" muted playsinline preload="none" disablepictureinpicture
+          disableremoteplayback tabindex="-1"></video>
       </div>
       <div class="identity">
-        <h1 id="name"></h1>
+        <h1 id="name"><span lang="zh-HK">鄧凱文</span><span lang="en">Kevin</span></h1>
         <div class="byline">
-          <h2 id="role"></h2>
-          <p id="location" class="location"></p>
+          <h2 id="role"><span lang="zh-HK">平面設計師 / 視覺設計師</span><span lang="en">Graphic Designer / Visual Designer</span></h2>
+          <p id="location" class="location"><span lang="zh-HK">中國香港九龍區</span><span lang="en">Kowloon, Hong Kong, China</span></p>
         </div>
         <div class="actions"><a class="primary" href="#projects"><span lang="zh-HK">瀏覽作品</span><span lang="en">Explore work</span></a>
           <button class="secondary" id="print" type="button" title="開啟列印視窗或儲存為 PDF / Open print dialog or save as PDF"><span lang="zh-HK">列印履歷</span><span lang="en">Print / Save PDF</span><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2.5"/></svg></button></div>
@@ -216,4 +196,4 @@
     </div>
   </dialog>
   <div id="print-sheet"></div>
-</body></html>
+</body></html>
