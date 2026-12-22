@@ -116,11 +116,11 @@
 
   let drawType, loading=false, inRange=false, visible=false;
   function startType() {
-    if (loading || drawType) return;
+    if (loading || drawType || compactMedia.matches) return;
     loading=true;
     document.fonts.load('330px "Drift Anton"','DESIGN CV').then(()=>{
       drawType=ribbon();
-      track.querySelector('.drift-scene').classList.toggle('rendered',!!drawType);
+      track.querySelector('.drift-scene').classList.toggle('rendered',!!drawType && !compactMedia.matches);
       queueRead();
     }).catch(()=>{/* The same titles remain in the HTML fallback. */});
   }
@@ -137,7 +137,7 @@
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
   const dust=small('div','','drift-dust');
   canvas.before(dust);
-  for (let i=0;i<40;i++) {
+  for (let i=0;i<(compactMedia.matches ? 7 : 40);i++) {
     const dot=document.createElement('i');
     dot.style.cssText='left:'+rnd()*100+'%;width:'+(i%4 ? .7+rnd()*1.7 : .35+rnd()*.88)+'svh;'+
       'animation-duration:'+(38+rnd()*72)+'s;animation-delay:-'+rnd()*110+'s';
@@ -184,15 +184,16 @@
     motion=0;
     if(!pose) return;
     const calm=reducedMotion.matches;
+    const light=compactMedia.matches;
     if (!calm) clock+=Math.min(60,now-(drift.last||now))*.001;
     drift.last=now;
     px+=(dx-px)*.085; py+=(dy-py)*.085;
     const {w,h,x,y,size,s}=pose;
-    const roll=calm ? 0 : Math.sin(s*13+.4)*5.7+Math.sin(clock*.5)*1.65;
+    const roll=calm ? 0 : Math.sin(s*13+.4)*5.7+(light ? 0 : Math.sin(clock*.5)*1.65);
     const tx=w*(x+(calm?0:px*.009))-h*9/32;
-    const ty=h*(y-.5+(calm?0:.010*Math.sin(clock*.8)+py*.009));
+    const ty=h*(y-.5+(calm||light?0:.010*Math.sin(clock*.8)+py*.009));
     jelly.style.transform='translate3d('+tx+'px,'+ty+'px,0) rotate('+roll+'deg) scale('+size+')';
-    if (visible && !calm) motion=requestAnimationFrame(drift);
+    if (visible && !calm && !light) motion=requestAnimationFrame(drift);
   }
   function wake() { if (!motion) motion=requestAnimationFrame(drift); }
   // Only the rear lettering and specks recede behind the reading columns.
@@ -215,20 +216,28 @@
         // The large title fades out as the first line reaches it.
         const gap=Math.max(top-h*y,h*y-bottom);
         clear=Math.min(clear,smooth((gap/(size*h)-.22)/.19));
+        // The phone layout has one column. Fading that title is sufficient,
+        // without repainting two full-screen gradient masks on each scroll.
+        return;
       }
       typeLayers[n++].style.maskImage=fade('right',box.left,box.right)+','+fade('bottom',top,bottom);
     });
     canvas.style.opacity=fallback.style.opacity=clear;
     hud.classList.toggle('reading',phone && edges.some(box=>box.bottom>rect.bottom-56 && box.top<rect.bottom-8));
-    while (n<typeLayers.length) typeLayers[n++].style.maskImage='none';
+    while (n<typeLayers.length) {
+      const layer=typeLayers[n++];
+      if (layer.style.maskImage) layer.style.removeProperty('mask-image');
+    }
   }
   function read() {
     reading=0;
+    if (!visible) return;
     const w=view.clientWidth,h=view.clientHeight;
-    if (!w || !h || !inRange) return;
+    if (!w || !h) return;
     const rect=view.getBoundingClientRect(), mobile=narrow.matches;
     const frames=panels.map(p=>p.getBoundingClientRect());
-    const edges=copies.map(n=>n.getBoundingClientRect());
+    const edges=copies.map((n,j)=>frames[j].top>rect.bottom+64 || frames[j].bottom<rect.top-64
+      ? frames[j] : n.getBoundingClientRect());
     const total=track.offsetHeight-h;
     const s=clamp((rect.top-track.getBoundingClientRect().top)/total);
     // Stay on a chapter for its entire expanded height. Only the space
@@ -251,7 +260,7 @@
     intro.style.visibility=fade ? 'visible':'hidden';
     thumb.style.transform='translateY('+s*1011+'%)';
     dust.style.transform='translate3d('+(s*6-3)+'%,0,0)';
-    view.style.backgroundPosition=(43+12*s)+'% center';
+    if (!compactMedia.matches) view.style.backgroundPosition=(43+12*s)+'% center';
     const side=j=>j===0||mobile ? .5 : j%2 ? .731 : .269;
     const move=reducedMotion.matches ? Math.round(t) : smooth((t-.19)/.62);
     const x=mix(side(i),side(i+1),move);
@@ -264,32 +273,55 @@
     pose={w,h,x,y,size,s,phase};
     syncLayers(rect,edges);
     const baseY=y-size*.071;
-    if (drawType) drawType(w,h,i,phase,x,baseY,space,size*1.07);
+    if (drawType && !compactMedia.matches) drawType(w,h,i,phase,x,baseY,space,size*1.07);
     else {
-      fallback.textContent=words[i+Math.round(t)];
-      fallback.style.cssText='left:'+x*100+'%;top:'+baseY*100+'%;font-size:'+Math.min(size*h*.345,w*space/(fallback.textContent.length*.54))+'px';
+      const text=words[i+Math.round(t)];
+      if (fallback.textContent!==text) fallback.textContent=text;
+      fallback.style.left=x*100+'%';
+      fallback.style.top=baseY*100+'%';
+      fallback.style.fontSize=Math.min(size*h*.345,w*space/(text.length*.54))+'px';
     }
-    wake();
+    if (compactMedia.matches) drift(performance.now());
+    else wake();
   }
-  function queueRead() { if (!reading) reading=requestAnimationFrame(read); }
+  function queueRead() { if (visible && !reading) reading=requestAnimationFrame(read); }
+  let playTimer;
+  function playFilm() {
+    if (!visible || reducedMotion.matches || navigator.connection?.saveData) return;
+    if (!jelly.hasAttribute('src')) jelly.src=previewURL('assets/drift-jelly.mp4');
+    jelly.muted=true;
+    jelly.play().catch(()=>{ /* Keep the keyed poster if autoplay is blocked. */ });
+  }
+  function onScroll() {
+    if (!visible) return;
+    queueRead();
+    if (!compactMedia.matches || reducedMotion.matches || navigator.connection?.saveData) return;
+    // Keep the current frame in the composition during a swipe. Decode
+    // the next frames only once native momentum scrolling has settled.
+    if (!jelly.paused) jelly.pause();
+    clearTimeout(playTimer);
+    playTimer=setTimeout(playFilm,220);
+  }
   function syncMedia() {
+    clearTimeout(playTimer);
     visible=inRange && !document.hidden && !document.querySelector('dialog[open]') && !document.body.classList.contains('viewing-skill');
     track.classList.toggle('drifting',visible && !reducedMotion.matches);
+    canvas.closest('.drift-scene').classList.toggle('rendered',!!drawType && !compactMedia.matches);
     if (visible) {
       startType();
-      if (!jelly.hasAttribute('poster')) jelly.poster=mediaURL('assets/drift-still.webp');
+      if (!jelly.hasAttribute('poster')) jelly.poster=previewURL('assets/drift-still.webp');
       queueRead();
     } else setAudio(false);
     if (visible && !reducedMotion.matches && !navigator.connection?.saveData) {
-      if (!jelly.hasAttribute('src')) jelly.src=mediaURL('assets/drift-jelly.mp4');
-      jelly.muted=true;
-      jelly.play().catch(()=>{ /* Autoplay restrictions leave the keyed poster in place. */ });
+      if (compactMedia.matches) playTimer=setTimeout(playFilm,260);
+      else playFilm();
     } else jelly.pause();
   }
-  new IntersectionObserver(([entry])=>{
-    inRange=entry.isIntersecting;
+  // A fast jump during layout can queue both an exit and a re-entry.
+  new IntersectionObserver(entries=>{
+    inRange=entries.at(-1).isIntersecting;
     syncMedia();
-  },{rootMargin:'100px 0px'}).observe(track);
+  },{rootMargin:compactMedia.matches ? '0px 0px -150px' : '100px 0px'}).observe(track);
   const resize=new ResizeObserver(()=>{
     track.style.setProperty('--mast',head.offsetHeight+'px');
     track.style.setProperty('--scroll-pad',getComputedStyle(document.documentElement).scrollPaddingTop);
@@ -298,7 +330,8 @@
   for (const node of [head,view,...panels]) resize.observe(node);
   const modals=new MutationObserver(syncMedia);
   document.querySelectorAll('dialog').forEach(d=>modals.observe(d,{attributes:true,attributeFilter:['open']}));
-  window.addEventListener('scroll',queueRead,{passive:true});
+  window.addEventListener('scroll',onScroll,{passive:true});
+  compactMedia.addEventListener('change',syncMedia);
   window.addEventListener('resize',queueRead);
   window.addEventListener('pageshow',syncMedia);
   document.addEventListener('visibilitychange',syncMedia);

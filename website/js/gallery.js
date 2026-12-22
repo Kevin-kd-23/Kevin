@@ -42,35 +42,24 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   function syncReading() {
     scrollFrame = 0;
     const limit = document.documentElement.scrollHeight - innerHeight;
-    const chapterLine = head.offsetHeight + 24;
+    const mast = head.offsetHeight;
+    const chapterLine = mast + 24;
     const galleryBox = gallery.getBoundingClientRect();
-    const tops = navLinks.map(a => document.querySelector(a.hash).getBoundingClientRect().top);
-    const timeline = byId('roles');
-    const timelineBox = timeline.getBoundingClientRect();
-    const roleStops = roles.map(role => {
-      const rect=role.querySelector('summary').getBoundingClientRect();
-      return rect.top + rect.height/2;
-    });
-    const cursor = innerHeight * .5;
-    const firstStop = roleStops[0];
-    const lastStop = roleStops.at(-1);
-    const completed = Math.max(0, Math.min(lastStop-firstStop, cursor-firstStop));
-    timeline.style.setProperty('--timeline-start',(firstStop-timelineBox.top)+'px');
-    timeline.style.setProperty('--timeline-length',(lastStop-firstStop)+'px');
-    timeline.style.setProperty('--timeline-fill',completed+'px');
-    roleStops.forEach((stop,i) => { roles[i].classList.toggle('read-stop',stop <= cursor); });
+    const inCV = galleryBox.bottom<=mast+1;
+    const tops = inCV ? navLinks.map(a => document.querySelector(a.hash).getBoundingClientRect().top) : [];
     const atEnd = limit > 0 && limit - scrollY < 4;
     progressLine.style.transform = 'scaleX(' + (limit > 0 ? clamp(scrollY / limit) : 0) + ')';
-    head.dataset.chapter = atEnd ? 'end' : galleryBox.bottom <= head.offsetHeight ? 'contact'
+    const chapter = atEnd ? 'end' : galleryBox.bottom <= mast ? 'contact'
       : galleryBox.top <= chapterLine ? 'gallery' : 'paper';
-    let active = null;
+    if (head.dataset.chapter!==chapter) head.dataset.chapter=chapter;
+    let active = chapter==='gallery' ? navLinks.find(a=>a.hash==='#projects') : null;
     // The wide navigation groups experience and skills under one label.
     tops.forEach((top,i) => {
       if (top > chapterLine) return;
       if (navLinks[i].hash === '#skills' && desktopLayout.matches) return;
       active = navLinks[i];
     });
-    if (active?.hash==='#projects' && galleryBox.bottom<=head.offsetHeight+1) {
+    if (active?.hash==='#projects' && inCV) {
       active=navLinks.find(link=>link.hash==='#experience');
     }
     if (active?.hash==='#education' && byId('strengths').getBoundingClientRect().top<=chapterLine) {
@@ -78,7 +67,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     }
     markCurrent(navLinks,atEnd ? navLinks.at(-1) : active);
     deck.sync(galleryBox);
-    if (reducedMotion.matches || !desktopLayout.matches) return;
+    if (!inCV || reducedMotion.matches || !desktopLayout.matches) return;
     const bioBox = byId('about').getBoundingClientRect();
     if(bioBox.top<innerHeight && bioBox.bottom>0) {
       const angle=clamp((innerHeight-bioBox.top)/(innerHeight+bioBox.height))*85;
@@ -92,7 +81,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   deck.pin.addEventListener('change',scheduleReading);
   reducedMotion.addEventListener('change',scheduleReading);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleReading).observe(document.body);
-  syncReading();
+  scheduleReading();
 
   return { wheelLayout:deck.pin, restoreCover, scheduleReading };
 })();

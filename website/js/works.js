@@ -92,7 +92,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     const posters = {manchu:manchuCover,moon:'assets/moon-cover.webp',vr:'assets/archive404-cover.jpg'};
     const image = new Image();
     image.decoding = 'async';
-    image.dataset.cover = mediaURL(record.poster || posters[record.kind]);
+    image.dataset.cover = previewURL(record.poster || posters[record.kind]);
     image.alt = '';
     cover.append(image);
     if (record.clip) cover.append(archiveVideo());
@@ -406,8 +406,8 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     for (const update of previewUpdates) update();
   });
   dialogObserver.observe(gallery, { attributes: true, attributeFilter: ['data-active','data-turning'] });
-  new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .45;
+  new IntersectionObserver(entries => {
+    inView = entries.at(-1).intersectionRatio >= .45;
     for (const update of previewUpdates) update();
   },{threshold:[0,.45]}).observe(shelf);
   for (const dialog of document.querySelectorAll('dialog')) {
@@ -423,7 +423,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     button.addEventListener('click',() => {
       const origin = button.getBoundingClientRect();
       showCase(i);
-      if (reducedMotion.matches || !origin.width || origin.bottom < 0 || origin.top > innerHeight) return;
+      if (compactMedia.matches || reducedMotion.matches || !origin.width || origin.bottom < 0 || origin.top > innerHeight) return;
       const box = caseDialog.getBoundingClientRect();
       const inset = [origin.top-box.top, box.right-origin.right, box.bottom-origin.bottom, origin.left-box.left];
       caseDialog.animate([{clipPath:'inset('+inset.map(n=>Math.max(0,n)+'px').join(' ')+')'},
@@ -461,7 +461,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     toggle.dataset.preview=exhibit.dataset.kind;
     toggle.hidden=true;
     shelf.append(toggle);
-    let userPaused = reducedMotion.matches;
+    let userPaused = reducedMotion.matches || !!navigator.connection?.saveData;
     let pending;
     function updateToggle() {
       const paused = video.paused;
@@ -478,10 +478,10 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
       }
       if (video.hasAttribute('src')) return playPreview();
       // Passing over a sleeve while scrubbing must not start a full film.
-      pending=setTimeout(playPreview,180);
+      pending=setTimeout(playPreview,compactMedia.matches ? 380 : 180);
     }
     function playPreview() {
-      if (!video.hasAttribute('src')) video.src = mediaURL(url);
+      if (!video.hasAttribute('src')) video.src = previewURL(url);
       if (video.paused) video.play().catch(updateToggle);
     }
     toggle.addEventListener('click',() => {

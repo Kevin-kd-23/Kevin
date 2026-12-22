@@ -29,7 +29,7 @@
   margin-bottom:.12em;
 }
 .type-word { display:inline-block; flex:none }
-.type-word > span { display:block; transform:translate(var(--x,0px),var(--y,0px)) rotate(var(--spin,0deg)) scale(var(--pile-scale,1)); pointer-events:none }
+.type-word > span { display:block; pointer-events:none }
 @media screen and (max-width:720px) {
   .hero { grid-template-columns:minmax(0,1fr); row-gap:18px }
   .hero .identity { padding:0 }

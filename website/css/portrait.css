@@ -141,6 +141,10 @@
   .identity .actions :is(.primary,.secondary) { font-size:.9rem; column-gap:8px }
   .identity .actions [lang=en] { font-size:.75rem }
 }
+@media (max-width:860px) {
+  /* The browser toolbar moving shouldn't reflow the whole page while swiping. */
+  .hero.wrap { min-height:calc(100svh - var(--mast-height,69px)) }
+}
 @media (max-width:620px) {
   .hero.wrap { grid-template-columns:56% 44%; gap:0; padding:18px 5vw 26px }
   .hero .identity { display:contents }
@@ -159,7 +163,7 @@
   .identity .byline { padding-top:10px; column-gap:4px }
   .identity .actions { margin-top:12px }
   .hero #type-poster {
-    --poster-inset:clamp(8vw,calc(46vw - 22dvh),14vw);
+    --poster-inset:clamp(8vw,calc(46vw - 22svh),14vw);
     margin-top:14px;
     padding:3vw var(--poster-inset);
   }

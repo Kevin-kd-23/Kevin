@@ -61,6 +61,7 @@ function createTapeDeck(gallery) {
   const galleryLinks = document.querySelectorAll('a[href="#projects"]');
   function loadCovers() {
     arrival.disconnect();
+    stage.removeAttribute('data-waiting');
     for (const link of galleryLinks) {
       link.removeEventListener('pointerenter',loadCovers);
       link.removeEventListener('focus',loadCovers);
@@ -73,10 +74,11 @@ function createTapeDeck(gallery) {
       delete img.dataset.cover;
     }
   }
+  if (compactMedia.matches) stage.setAttribute('data-waiting','');
   const arrival = new IntersectionObserver(entries => {
     if (entries.some(entry=>entry.isIntersecting)) loadCovers();
-  },{rootMargin:'300px 0px -36px'});
-  arrival.observe(gallery);
+  },{rootMargin:compactMedia.matches ? '160px 0px 90px' : '300px 0px -36px'});
+  arrival.observe(compactMedia.matches ? shelf : gallery);
   for (const link of galleryLinks) {
     link.addEventListener('pointerenter',loadCovers);
     link.addEventListener('focus',loadCovers);
@@ -89,16 +91,23 @@ function createTapeDeck(gallery) {
   let frame = 0, last = 0, drag, swallow = false, wheelTimer;
   const arc = [];
   const perspective = 1400;
+  let measured = '';
   function measure() {
     H = shelf.offsetHeight;
     if (!H) return;
-    gallery.style.setProperty('--gutter',Math.max(0,gallery.getBoundingClientRect().left)+'px');
-    gallery.style.setProperty('--mast',head.offsetHeight+'px');
-    gallery.style.setProperty('--scroll-pad',getComputedStyle(document.documentElement).scrollPaddingTop);
+    const gutter=Math.max(0,gallery.getBoundingClientRect().left);
+    const mast=head.offsetHeight, pad=getComputedStyle(document.documentElement).scrollPaddingTop;
+    const shelfWidth=shelf.offsetWidth;
+    const signature=[H,shelfWidth,gutter,mast,pad].join('/');
+    if (measured===signature) return;
+    measured=signature;
+    gallery.style.setProperty('--gutter',gutter+'px');
+    gallery.style.setProperty('--mast',mast+'px');
+    gallery.style.setProperty('--scroll-pad',pad);
     width = H * .177;
     depth = H * 474/900;
     gap = H * .037;
-    falloff = H * (shelf.offsetWidth < 760 ? 1.05 : 1.38);
+    falloff = H * (shelfWidth < 760 ? 1.05 : 1.38);
     shelf.style.setProperty('--ws',width+'px');
     shelf.style.setProperty('--depth',depth+'px');
     // Integrate perspective scale along the shelf to pack distant spines.
@@ -113,7 +122,7 @@ function createTapeDeck(gallery) {
     const next = element('span',text);
     const old = line.lastElementChild;
     line.replaceChildren(next);
-    if (!old || reducedMotion.matches) return;
+    if (!old || reducedMotion.matches || compactMedia.matches) return;
     line.prepend(old);
     old.setAttribute('aria-hidden','true');
     const settings = {duration:440,easing:'cubic-bezier(.2,.8,.2,1)'};
@@ -158,9 +167,12 @@ function createTapeDeck(gallery) {
     const faceForward = distance < .985;
     const turn = Math.sign(offset)*Math.min(1,along)*26*(1-openBy) + (tiltY-90)*openBy + (faceForward ? 90 : 0);
     node.style.transform = 'translate3d('+x+'px,'+y+'px,'+z+'px) rotateX('+(tiltX*openBy)+'deg) rotateY('+turn+'deg)';
-    node.style.setProperty('--shade',(openBy*.55+(1-scale)*.44).toFixed(3));
-    node.style.setProperty('--dimmer',((1-openBy)*.82).toFixed(3));
-    node.style.setProperty('--fade',clamp(count-2*distance).toFixed(3));
+    // Avoid invalidating every nested label and thumbnail on each phone frame.
+    if (!compactMedia.matches) {
+      node.style.setProperty('--shade',(openBy*.55+(1-scale)*.44).toFixed(3));
+      node.style.setProperty('--dimmer',((1-openBy)*.82).toFixed(3));
+      node.style.setProperty('--fade',clamp(count-2*distance).toFixed(3));
+    }
     node.classList.toggle('is-left',r<0);
     node.classList.toggle('is-open',faceForward);
   }
@@ -170,16 +182,19 @@ function createTapeDeck(gallery) {
     tapes.forEach(({tape},i)=>place(tape,relative(i-position)));
     const turning = !!drag?.moved || Math.abs(position-target)>.22;
     gallery.toggleAttribute('data-turning',turning);
+    const changed=selected!==current;
     activate(current,Math.sign(target-position) || 1);
     const mark = wrap(position);
-    ruler.parentElement.style.setProperty('--at',100*(mark>steps ? current : mark)/steps+'%');
+    if (compactMedia.matches) {
+      if (changed || !turning) ruler.parentElement.style.setProperty('--at',100*current/steps+'%');
+    } else ruler.parentElement.style.setProperty('--at',100*(mark>steps ? current : mark)/steps+'%');
   }
   function animate(now) {
     frame = 0;
     const dt = Math.min(.05,(now-last)/1000);
     last = now;
     const approach = (a,b,k) => reducedMotion.matches || Math.abs(a-b)<.001 ? b : a+(b-a)*(1-Math.exp(-dt*k));
-    position = approach(position,target,drag ? 18 : 8.4);
+    position = approach(position,target,drag ? 18 : compactMedia.matches ? 16 : 8.4);
     tiltX = approach(tiltX,aimX,10);
     tiltY = approach(tiltY,aimY,10);
     draw();
@@ -299,8 +314,18 @@ function createTapeDeck(gallery) {
     step(Math.sign(event.deltaX));
     wheelTimer=setTimeout(()=>{wheelTimer=0;},220);
   },{passive:false});
-  new ResizeObserver(measure).observe(shelf);
-  new ResizeObserver(measure).observe(head);
-  measure();
+  const resize=new ResizeObserver(measure);
+  compactMedia.addEventListener('change',()=>{
+    for (const {tape} of tapes) {
+      for (const name of ['--shade','--dimmer','--fade']) tape.style.removeProperty(name);
+    }
+    measured='';
+    measure();
+  });
+  resize.observe(shelf);
+  resize.observe(head);
+  activate(0,1);
+  // Pinned desktop links need the travel distance during initial navigation.
+  if (pin.matches) measure();
   return {sync,jump,pin};
 }

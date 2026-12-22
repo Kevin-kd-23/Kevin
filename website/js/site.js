@@ -280,6 +280,13 @@ function addList(container, items, withLinks = false) {
   }
 }
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Keep the full-size assets for case studies, inspection and print.
+const compactMedia = matchMedia('(max-width: 860px), (hover: none) and (pointer: coarse)');
+function previewURL(src) {
+  if (!compactMedia.matches && !navigator.connection?.saveData) return mediaURL(src);
+  const kind = /\.(webm|mp4)$/.test(src) ? '.mp4' : '.webp';
+  return mediaURL(src.replace(/^assets\//,'assets/sm-').replace(/\.[^.]+$/,kind));
+}
 const pair = (zh, en) => [zh, en];
 const small = (tag, value, className) => {
   const node = element(tag, value);
@@ -557,7 +564,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     const posters = {manchu:manchuCover,moon:'assets/moon-cover.webp',vr:'assets/archive404-cover.jpg'};
     const image = new Image();
     image.decoding = 'async';
-    image.dataset.cover = mediaURL(record.poster || posters[record.kind]);
+    image.dataset.cover = previewURL(record.poster || posters[record.kind]);
     image.alt = '';
     cover.append(image);
     if (record.clip) cover.append(archiveVideo());
@@ -871,8 +878,8 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     for (const update of previewUpdates) update();
   });
   dialogObserver.observe(gallery, { attributes: true, attributeFilter: ['data-active','data-turning'] });
-  new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .45;
+  new IntersectionObserver(entries => {
+    inView = entries.at(-1).intersectionRatio >= .45;
     for (const update of previewUpdates) update();
   },{threshold:[0,.45]}).observe(shelf);
   for (const dialog of document.querySelectorAll('dialog')) {
@@ -888,7 +895,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     button.addEventListener('click',() => {
       const origin = button.getBoundingClientRect();
       showCase(i);
-      if (reducedMotion.matches || !origin.width || origin.bottom < 0 || origin.top > innerHeight) return;
+      if (compactMedia.matches || reducedMotion.matches || !origin.width || origin.bottom < 0 || origin.top > innerHeight) return;
       const box = caseDialog.getBoundingClientRect();
       const inset = [origin.top-box.top, box.right-origin.right, box.bottom-origin.bottom, origin.left-box.left];
       caseDialog.animate([{clipPath:'inset('+inset.map(n=>Math.max(0,n)+'px').join(' ')+')'},
@@ -926,7 +933,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     toggle.dataset.preview=exhibit.dataset.kind;
     toggle.hidden=true;
     shelf.append(toggle);
-    let userPaused = reducedMotion.matches;
+    let userPaused = reducedMotion.matches || !!navigator.connection?.saveData;
     let pending;
     function updateToggle() {
       const paused = video.paused;
@@ -943,10 +950,10 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
       }
       if (video.hasAttribute('src')) return playPreview();
       // Passing over a sleeve while scrubbing must not start a full film.
-      pending=setTimeout(playPreview,180);
+      pending=setTimeout(playPreview,compactMedia.matches ? 380 : 180);
     }
     function playPreview() {
-      if (!video.hasAttribute('src')) video.src = mediaURL(url);
+      if (!video.hasAttribute('src')) video.src = previewURL(url);
       if (video.paused) video.play().catch(updateToggle);
     }
     toggle.addEventListener('click',() => {
@@ -1055,6 +1062,7 @@ function createTapeDeck(gallery) {
   const galleryLinks = document.querySelectorAll('a[href="#projects"]');
   function loadCovers() {
     arrival.disconnect();
+    stage.removeAttribute('data-waiting');
     for (const link of galleryLinks) {
       link.removeEventListener('pointerenter',loadCovers);
       link.removeEventListener('focus',loadCovers);
@@ -1067,10 +1075,11 @@ function createTapeDeck(gallery) {
       delete img.dataset.cover;
     }
   }
+  if (compactMedia.matches) stage.setAttribute('data-waiting','');
   const arrival = new IntersectionObserver(entries => {
     if (entries.some(entry=>entry.isIntersecting)) loadCovers();
-  },{rootMargin:'300px 0px -36px'});
-  arrival.observe(gallery);
+  },{rootMargin:compactMedia.matches ? '160px 0px 90px' : '300px 0px -36px'});
+  arrival.observe(compactMedia.matches ? shelf : gallery);
   for (const link of galleryLinks) {
     link.addEventListener('pointerenter',loadCovers);
     link.addEventListener('focus',loadCovers);
@@ -1083,16 +1092,23 @@ function createTapeDeck(gallery) {
   let frame = 0, last = 0, drag, swallow = false, wheelTimer;
   const arc = [];
   const perspective = 1400;
+  let measured = '';
   function measure() {
     H = shelf.offsetHeight;
     if (!H) return;
-    gallery.style.setProperty('--gutter',Math.max(0,gallery.getBoundingClientRect().left)+'px');
-    gallery.style.setProperty('--mast',head.offsetHeight+'px');
-    gallery.style.setProperty('--scroll-pad',getComputedStyle(document.documentElement).scrollPaddingTop);
+    const gutter=Math.max(0,gallery.getBoundingClientRect().left);
+    const mast=head.offsetHeight, pad=getComputedStyle(document.documentElement).scrollPaddingTop;
+    const shelfWidth=shelf.offsetWidth;
+    const signature=[H,shelfWidth,gutter,mast,pad].join('/');
+    if (measured===signature) return;
+    measured=signature;
+    gallery.style.setProperty('--gutter',gutter+'px');
+    gallery.style.setProperty('--mast',mast+'px');
+    gallery.style.setProperty('--scroll-pad',pad);
     width = H * .177;
     depth = H * 474/900;
     gap = H * .037;
-    falloff = H * (shelf.offsetWidth < 760 ? 1.05 : 1.38);
+    falloff = H * (shelfWidth < 760 ? 1.05 : 1.38);
     shelf.style.setProperty('--ws',width+'px');
     shelf.style.setProperty('--depth',depth+'px');
     // Integrate perspective scale along the shelf to pack distant spines.
@@ -1107,7 +1123,7 @@ function createTapeDeck(gallery) {
     const next = element('span',text);
     const old = line.lastElementChild;
     line.replaceChildren(next);
-    if (!old || reducedMotion.matches) return;
+    if (!old || reducedMotion.matches || compactMedia.matches) return;
     line.prepend(old);
     old.setAttribute('aria-hidden','true');
     const settings = {duration:440,easing:'cubic-bezier(.2,.8,.2,1)'};
@@ -1152,9 +1168,12 @@ function createTapeDeck(gallery) {
     const faceForward = distance < .985;
     const turn = Math.sign(offset)*Math.min(1,along)*26*(1-openBy) + (tiltY-90)*openBy + (faceForward ? 90 : 0);
     node.style.transform = 'translate3d('+x+'px,'+y+'px,'+z+'px) rotateX('+(tiltX*openBy)+'deg) rotateY('+turn+'deg)';
-    node.style.setProperty('--shade',(openBy*.55+(1-scale)*.44).toFixed(3));
-    node.style.setProperty('--dimmer',((1-openBy)*.82).toFixed(3));
-    node.style.setProperty('--fade',clamp(count-2*distance).toFixed(3));
+    // Avoid invalidating every nested label and thumbnail on each phone frame.
+    if (!compactMedia.matches) {
+      node.style.setProperty('--shade',(openBy*.55+(1-scale)*.44).toFixed(3));
+      node.style.setProperty('--dimmer',((1-openBy)*.82).toFixed(3));
+      node.style.setProperty('--fade',clamp(count-2*distance).toFixed(3));
+    }
     node.classList.toggle('is-left',r<0);
     node.classList.toggle('is-open',faceForward);
   }
@@ -1164,16 +1183,19 @@ function createTapeDeck(gallery) {
     tapes.forEach(({tape},i)=>place(tape,relative(i-position)));
     const turning = !!drag?.moved || Math.abs(position-target)>.22;
     gallery.toggleAttribute('data-turning',turning);
+    const changed=selected!==current;
     activate(current,Math.sign(target-position) || 1);
     const mark = wrap(position);
-    ruler.parentElement.style.setProperty('--at',100*(mark>steps ? current : mark)/steps+'%');
+    if (compactMedia.matches) {
+      if (changed || !turning) ruler.parentElement.style.setProperty('--at',100*current/steps+'%');
+    } else ruler.parentElement.style.setProperty('--at',100*(mark>steps ? current : mark)/steps+'%');
   }
   function animate(now) {
     frame = 0;
     const dt = Math.min(.05,(now-last)/1000);
     last = now;
     const approach = (a,b,k) => reducedMotion.matches || Math.abs(a-b)<.001 ? b : a+(b-a)*(1-Math.exp(-dt*k));
-    position = approach(position,target,drag ? 18 : 8.4);
+    position = approach(position,target,drag ? 18 : compactMedia.matches ? 16 : 8.4);
     tiltX = approach(tiltX,aimX,10);
     tiltY = approach(tiltY,aimY,10);
     draw();
@@ -1293,9 +1315,19 @@ function createTapeDeck(gallery) {
     step(Math.sign(event.deltaX));
     wheelTimer=setTimeout(()=>{wheelTimer=0;},220);
   },{passive:false});
-  new ResizeObserver(measure).observe(shelf);
-  new ResizeObserver(measure).observe(head);
-  measure();
+  const resize=new ResizeObserver(measure);
+  compactMedia.addEventListener('change',()=>{
+    for (const {tape} of tapes) {
+      for (const name of ['--shade','--dimmer','--fade']) tape.style.removeProperty(name);
+    }
+    measured='';
+    measure();
+  });
+  resize.observe(shelf);
+  resize.observe(head);
+  activate(0,1);
+  // Pinned desktop links need the travel distance during initial navigation.
+  if (pin.matches) measure();
   return {sync,jump,pin};
 }
 
@@ -1344,35 +1376,24 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   function syncReading() {
     scrollFrame = 0;
     const limit = document.documentElement.scrollHeight - innerHeight;
-    const chapterLine = head.offsetHeight + 24;
+    const mast = head.offsetHeight;
+    const chapterLine = mast + 24;
     const galleryBox = gallery.getBoundingClientRect();
-    const tops = navLinks.map(a => document.querySelector(a.hash).getBoundingClientRect().top);
-    const timeline = byId('roles');
-    const timelineBox = timeline.getBoundingClientRect();
-    const roleStops = roles.map(role => {
-      const rect=role.querySelector('summary').getBoundingClientRect();
-      return rect.top + rect.height/2;
-    });
-    const cursor = innerHeight * .5;
-    const firstStop = roleStops[0];
-    const lastStop = roleStops.at(-1);
-    const completed = Math.max(0, Math.min(lastStop-firstStop, cursor-firstStop));
-    timeline.style.setProperty('--timeline-start',(firstStop-timelineBox.top)+'px');
-    timeline.style.setProperty('--timeline-length',(lastStop-firstStop)+'px');
-    timeline.style.setProperty('--timeline-fill',completed+'px');
-    roleStops.forEach((stop,i) => { roles[i].classList.toggle('read-stop',stop <= cursor); });
+    const inCV = galleryBox.bottom<=mast+1;
+    const tops = inCV ? navLinks.map(a => document.querySelector(a.hash).getBoundingClientRect().top) : [];
     const atEnd = limit > 0 && limit - scrollY < 4;
     progressLine.style.transform = 'scaleX(' + (limit > 0 ? clamp(scrollY / limit) : 0) + ')';
-    head.dataset.chapter = atEnd ? 'end' : galleryBox.bottom <= head.offsetHeight ? 'contact'
+    const chapter = atEnd ? 'end' : galleryBox.bottom <= mast ? 'contact'
       : galleryBox.top <= chapterLine ? 'gallery' : 'paper';
-    let active = null;
+    if (head.dataset.chapter!==chapter) head.dataset.chapter=chapter;
+    let active = chapter==='gallery' ? navLinks.find(a=>a.hash==='#projects') : null;
     // The wide navigation groups experience and skills under one label.
     tops.forEach((top,i) => {
       if (top > chapterLine) return;
       if (navLinks[i].hash === '#skills' && desktopLayout.matches) return;
       active = navLinks[i];
     });
-    if (active?.hash==='#projects' && galleryBox.bottom<=head.offsetHeight+1) {
+    if (active?.hash==='#projects' && inCV) {
       active=navLinks.find(link=>link.hash==='#experience');
     }
     if (active?.hash==='#education' && byId('strengths').getBoundingClientRect().top<=chapterLine) {
@@ -1380,7 +1401,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     }
     markCurrent(navLinks,atEnd ? navLinks.at(-1) : active);
     deck.sync(galleryBox);
-    if (reducedMotion.matches || !desktopLayout.matches) return;
+    if (!inCV || reducedMotion.matches || !desktopLayout.matches) return;
     const bioBox = byId('about').getBoundingClientRect();
     if(bioBox.top<innerHeight && bioBox.bottom>0) {
       const angle=clamp((innerHeight-bioBox.top)/(innerHeight+bioBox.height))*85;
@@ -1394,7 +1415,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   deck.pin.addEventListener('change',scheduleReading);
   reducedMotion.addEventListener('change',scheduleReading);
   if ('ResizeObserver' in window) new ResizeObserver(scheduleReading).observe(document.body);
-  syncReading();
+  scheduleReading();
 
   return { wheelLayout:deck.pin, restoreCover, scheduleReading };
 })();
@@ -1420,7 +1441,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
       cover.decoding='async';
       cover.fetchPriority='low';
       cover.draggable=false;
-      cover.src = mediaURL('assets/'+skills[index].cover);
+      cover.src = previewURL('assets/'+skills[index].cover);
       const identity=document.createElement('span');
       identity.append(...term.childNodes);
       term.append(cover,identity);
@@ -1526,7 +1547,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     for (const button of byId('skills').querySelectorAll('[data-skill-step]')) {
       button.addEventListener('click',() => step(Number(button.dataset.skillStep)));
     }
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncAuto(); }).observe(viewport);
+    new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; syncAuto(); }).observe(viewport);
     for (const type of ['pointerenter','pointerleave','focusin','focusout']) {
       section.addEventListener(type,() => queueMicrotask(syncAuto));
     }
@@ -2098,11 +2119,11 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
 
   let drawType, loading=false, inRange=false, visible=false;
   function startType() {
-    if (loading || drawType) return;
+    if (loading || drawType || compactMedia.matches) return;
     loading=true;
     document.fonts.load('330px "Drift Anton"','DESIGN CV').then(()=>{
       drawType=ribbon();
-      track.querySelector('.drift-scene').classList.toggle('rendered',!!drawType);
+      track.querySelector('.drift-scene').classList.toggle('rendered',!!drawType && !compactMedia.matches);
       queueRead();
     }).catch(()=>{/* The same titles remain in the HTML fallback. */});
   }
@@ -2119,7 +2140,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
   const dust=small('div','','drift-dust');
   canvas.before(dust);
-  for (let i=0;i<40;i++) {
+  for (let i=0;i<(compactMedia.matches ? 7 : 40);i++) {
     const dot=document.createElement('i');
     dot.style.cssText='left:'+rnd()*100+'%;width:'+(i%4 ? .7+rnd()*1.7 : .35+rnd()*.88)+'svh;'+
       'animation-duration:'+(38+rnd()*72)+'s;animation-delay:-'+rnd()*110+'s';
@@ -2166,15 +2187,16 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     motion=0;
     if(!pose) return;
     const calm=reducedMotion.matches;
+    const light=compactMedia.matches;
     if (!calm) clock+=Math.min(60,now-(drift.last||now))*.001;
     drift.last=now;
     px+=(dx-px)*.085; py+=(dy-py)*.085;
     const {w,h,x,y,size,s}=pose;
-    const roll=calm ? 0 : Math.sin(s*13+.4)*5.7+Math.sin(clock*.5)*1.65;
+    const roll=calm ? 0 : Math.sin(s*13+.4)*5.7+(light ? 0 : Math.sin(clock*.5)*1.65);
     const tx=w*(x+(calm?0:px*.009))-h*9/32;
-    const ty=h*(y-.5+(calm?0:.010*Math.sin(clock*.8)+py*.009));
+    const ty=h*(y-.5+(calm||light?0:.010*Math.sin(clock*.8)+py*.009));
     jelly.style.transform='translate3d('+tx+'px,'+ty+'px,0) rotate('+roll+'deg) scale('+size+')';
-    if (visible && !calm) motion=requestAnimationFrame(drift);
+    if (visible && !calm && !light) motion=requestAnimationFrame(drift);
   }
   function wake() { if (!motion) motion=requestAnimationFrame(drift); }
   // Only the rear lettering and specks recede behind the reading columns.
@@ -2197,20 +2219,28 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
         // The large title fades out as the first line reaches it.
         const gap=Math.max(top-h*y,h*y-bottom);
         clear=Math.min(clear,smooth((gap/(size*h)-.22)/.19));
+        // The phone layout has one column. Fading that title is sufficient,
+        // without repainting two full-screen gradient masks on each scroll.
+        return;
       }
       typeLayers[n++].style.maskImage=fade('right',box.left,box.right)+','+fade('bottom',top,bottom);
     });
     canvas.style.opacity=fallback.style.opacity=clear;
     hud.classList.toggle('reading',phone && edges.some(box=>box.bottom>rect.bottom-56 && box.top<rect.bottom-8));
-    while (n<typeLayers.length) typeLayers[n++].style.maskImage='none';
+    while (n<typeLayers.length) {
+      const layer=typeLayers[n++];
+      if (layer.style.maskImage) layer.style.removeProperty('mask-image');
+    }
   }
   function read() {
     reading=0;
+    if (!visible) return;
     const w=view.clientWidth,h=view.clientHeight;
-    if (!w || !h || !inRange) return;
+    if (!w || !h) return;
     const rect=view.getBoundingClientRect(), mobile=narrow.matches;
     const frames=panels.map(p=>p.getBoundingClientRect());
-    const edges=copies.map(n=>n.getBoundingClientRect());
+    const edges=copies.map((n,j)=>frames[j].top>rect.bottom+64 || frames[j].bottom<rect.top-64
+      ? frames[j] : n.getBoundingClientRect());
     const total=track.offsetHeight-h;
     const s=clamp((rect.top-track.getBoundingClientRect().top)/total);
     // Stay on a chapter for its entire expanded height. Only the space
@@ -2233,7 +2263,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     intro.style.visibility=fade ? 'visible':'hidden';
     thumb.style.transform='translateY('+s*1011+'%)';
     dust.style.transform='translate3d('+(s*6-3)+'%,0,0)';
-    view.style.backgroundPosition=(43+12*s)+'% center';
+    if (!compactMedia.matches) view.style.backgroundPosition=(43+12*s)+'% center';
     const side=j=>j===0||mobile ? .5 : j%2 ? .731 : .269;
     const move=reducedMotion.matches ? Math.round(t) : smooth((t-.19)/.62);
     const x=mix(side(i),side(i+1),move);
@@ -2246,32 +2276,55 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     pose={w,h,x,y,size,s,phase};
     syncLayers(rect,edges);
     const baseY=y-size*.071;
-    if (drawType) drawType(w,h,i,phase,x,baseY,space,size*1.07);
+    if (drawType && !compactMedia.matches) drawType(w,h,i,phase,x,baseY,space,size*1.07);
     else {
-      fallback.textContent=words[i+Math.round(t)];
-      fallback.style.cssText='left:'+x*100+'%;top:'+baseY*100+'%;font-size:'+Math.min(size*h*.345,w*space/(fallback.textContent.length*.54))+'px';
+      const text=words[i+Math.round(t)];
+      if (fallback.textContent!==text) fallback.textContent=text;
+      fallback.style.left=x*100+'%';
+      fallback.style.top=baseY*100+'%';
+      fallback.style.fontSize=Math.min(size*h*.345,w*space/(text.length*.54))+'px';
     }
-    wake();
+    if (compactMedia.matches) drift(performance.now());
+    else wake();
   }
-  function queueRead() { if (!reading) reading=requestAnimationFrame(read); }
+  function queueRead() { if (visible && !reading) reading=requestAnimationFrame(read); }
+  let playTimer;
+  function playFilm() {
+    if (!visible || reducedMotion.matches || navigator.connection?.saveData) return;
+    if (!jelly.hasAttribute('src')) jelly.src=previewURL('assets/drift-jelly.mp4');
+    jelly.muted=true;
+    jelly.play().catch(()=>{ /* Keep the keyed poster if autoplay is blocked. */ });
+  }
+  function onScroll() {
+    if (!visible) return;
+    queueRead();
+    if (!compactMedia.matches || reducedMotion.matches || navigator.connection?.saveData) return;
+    // Keep the current frame in the composition during a swipe. Decode
+    // the next frames only once native momentum scrolling has settled.
+    if (!jelly.paused) jelly.pause();
+    clearTimeout(playTimer);
+    playTimer=setTimeout(playFilm,220);
+  }
   function syncMedia() {
+    clearTimeout(playTimer);
     visible=inRange && !document.hidden && !document.querySelector('dialog[open]') && !document.body.classList.contains('viewing-skill');
     track.classList.toggle('drifting',visible && !reducedMotion.matches);
+    canvas.closest('.drift-scene').classList.toggle('rendered',!!drawType && !compactMedia.matches);
     if (visible) {
       startType();
-      if (!jelly.hasAttribute('poster')) jelly.poster=mediaURL('assets/drift-still.webp');
+      if (!jelly.hasAttribute('poster')) jelly.poster=previewURL('assets/drift-still.webp');
       queueRead();
     } else setAudio(false);
     if (visible && !reducedMotion.matches && !navigator.connection?.saveData) {
-      if (!jelly.hasAttribute('src')) jelly.src=mediaURL('assets/drift-jelly.mp4');
-      jelly.muted=true;
-      jelly.play().catch(()=>{ /* Autoplay restrictions leave the keyed poster in place. */ });
+      if (compactMedia.matches) playTimer=setTimeout(playFilm,260);
+      else playFilm();
     } else jelly.pause();
   }
-  new IntersectionObserver(([entry])=>{
-    inRange=entry.isIntersecting;
+  // A fast jump during layout can queue both an exit and a re-entry.
+  new IntersectionObserver(entries=>{
+    inRange=entries.at(-1).isIntersecting;
     syncMedia();
-  },{rootMargin:'100px 0px'}).observe(track);
+  },{rootMargin:compactMedia.matches ? '0px 0px -150px' : '100px 0px'}).observe(track);
   const resize=new ResizeObserver(()=>{
     track.style.setProperty('--mast',head.offsetHeight+'px');
     track.style.setProperty('--scroll-pad',getComputedStyle(document.documentElement).scrollPaddingTop);
@@ -2280,7 +2333,8 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   for (const node of [head,view,...panels]) resize.observe(node);
   const modals=new MutationObserver(syncMedia);
   document.querySelectorAll('dialog').forEach(d=>modals.observe(d,{attributes:true,attributeFilter:['open']}));
-  window.addEventListener('scroll',queueRead,{passive:true});
+  window.addEventListener('scroll',onScroll,{passive:true});
+  compactMedia.addEventListener('change',syncMedia);
   window.addEventListener('resize',queueRead);
   window.addEventListener('pageshow',syncMedia);
   document.addEventListener('visibilitychange',syncMedia);
@@ -2377,7 +2431,6 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   function fitCover() {
     hero.style.setProperty('--mast-height', head.getBoundingClientRect().height + 'px');
   }
-  fitCover();
   new ResizeObserver(fitCover).observe(head);
 
   // A temporary copy flies apart. The original text keeps its position and
@@ -2453,6 +2506,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
       line.addEventListener('pointermove', event => {
         if (event.pointerId !== pull?.id) return;
         const dx = event.clientX - pull.x, dy = event.clientY - pull.y;
+        if (!pull.moved && event.pointerType==='touch' && Math.abs(dy)>=Math.abs(dx)) return;
         if (!pull.moved && Math.hypot(dx,dy) < 6) return;
         pull.moved = true;
         pull.dx = Math.max(-160, Math.min(160,dx));
@@ -2539,16 +2593,18 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
       frame = 0;
       const dt = Math.min(2, Math.max(.1, (now - last) / 16.67));
       last = now;
-      const box = poster.getBoundingClientRect();
-      if (!box.height) return;
-      if (geometryDirty) measure(box);
-      if (scrollDirty) readScroll(box);
+      if (geometryDirty || scrollDirty) {
+        const box = poster.getBoundingClientRect();
+        if (!box.height) return;
+        if (geometryDirty) measure(box);
+        if (scrollDirty) readScroll(box);
+      }
       speed = (speed + (target - pile) * .11 * dt) * (.71 ** dt);
       pile = Math.min(1.012, Math.max(-.025, pile + speed * dt));
       const falling = Math.abs(target - pile) + Math.abs(speed) > .0004;
       if (!falling) { pile = target; speed = 0; }
       poster.style.setProperty('--ring-opacity',clamp(1 - pile * 3).toFixed(2));
-      poster.style.setProperty('--pile-scale', (1 - (1 - packedScale) * pile).toFixed(4));
+      const scale = (1 - (1 - packedScale) * pile).toFixed(4);
 
       let moving = false;
       const drag = .75 ** dt;
@@ -2585,9 +2641,8 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
         w.x += w.vx * dt; w.y += w.vy * dt; w.rotation += w.vr * dt;
         // The original lines are tilted. Map page-space movement to each line's own axes.
         const x = cx - w.cx + w.x, y = cy - w.cy + w.y;
-        w.ink.style.setProperty('--x', (x * w.cos + y * w.sin).toFixed(2) + 'px');
-        w.ink.style.setProperty('--y', (y * w.cos - x * w.sin).toFixed(2) + 'px');
-        w.ink.style.setProperty('--spin', (w.rotation - w.angle * pile).toFixed(2) + 'deg');
+        w.ink.style.transform = 'translate('+(x*w.cos+y*w.sin).toFixed(2)+'px,'+
+          (y*w.cos-x*w.sin).toFixed(2)+'px) rotate('+(w.rotation-w.angle*pile).toFixed(2)+'deg) scale('+scale+')';
         moving ||= Math.abs(tx-w.x) + Math.abs(ty-w.y) + Math.abs(tr-w.rotation)
                  + Math.abs(w.vx) + Math.abs(w.vy) + Math.abs(w.vr) > .09;
       }
@@ -2699,7 +2754,6 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
       pile = speed = target = 0;
       released = false;
       poster.style.removeProperty('--ring-opacity');
-      poster.style.removeProperty('--pile-scale');
       for (const w of words) {
         w.x = w.y = w.rotation = w.vx = w.vy = w.vr = 0;
         w.ink.removeAttribute('style');
@@ -2709,7 +2763,8 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     resize.observe(poster);
     resize.observe(stack);
     resize.observe(head);
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver(entries => {
+      const entry=entries.at(-1);
       active = entry.isIntersecting;
       if (active) {
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -2751,8 +2806,8 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
       pointer = event;
       if (!lookFrame) lookFrame = requestAnimationFrame(look);
     }
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+    new IntersectionObserver(entries => {
+      if (entries.at(-1).isIntersecting) {
         window.addEventListener('pointermove',follow, {passive:true});
       } else {
         window.removeEventListener('pointermove',follow);
@@ -2811,7 +2866,7 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     if (document.querySelector('dialog[open]') || event.target.closest?.('a,button')) return;
     if (!video.hasAttribute('src') && !video.error) {
       video.preload = 'auto';
-      video.src = mediaURL('assets/cybernetic.mp4');
+      video.src = previewURL('assets/cybernetic.mp4');
     }
     clearTimeout(touchTimer);
     const box = video.getBoundingClientRect();
@@ -2828,8 +2883,30 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     target = rest;
     requestPose();
   }
+  // A vertical swipe should never open a decoder. Track only a tap or a
+  // purposeful horizontal drag, leaving scroll and pinch to the browser.
+  let touch;
+  function start(event) {
+    if (event.pointerType !== 'touch') return follow(event);
+    touch = active && event.isPrimary && hero.contains(event.target) && !event.target.closest('a,button')
+      ? { id:event.pointerId, x:event.clientX, y:event.clientY } : null;
+  }
+  function move(event) {
+    if (event.pointerType !== 'touch') return follow(event);
+    if (touch?.id !== event.pointerId) return;
+    if (!touch.drag) {
+      const x = Math.abs(event.clientX-touch.x), y = Math.abs(event.clientY-touch.y);
+      if (Math.max(x,y)<9) return;
+      if (x<=y) { touch=null; return; }
+      touch.drag = true;
+    }
+    follow(event);
+  }
   function endTouch(event) {
-    if (event.pointerType === 'touch') touchTimer = setTimeout(relax, 950);
+    if (touch?.id !== event.pointerId) return;
+    if (event.type==='pointerup') follow(event);
+    if (touch.drag || event.type==='pointerup') touchTimer = setTimeout(relax,950);
+    touch=null;
   }
 
   // Let each seek finish before requesting another frame, including on slow decoders.
@@ -2848,18 +2925,18 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     if (video.error) hero.classList.add('portrait-missing');
     else if (!video.hasAttribute('src')) {
       video.preload='auto';
-      video.src=mediaURL('assets/cybernetic.mp4');
+      video.src=previewURL('assets/cybernetic.mp4');
     }
   }
   still.addEventListener('error',recoverStill);
   if (still.complete && !still.naturalWidth) recoverStill();
-  new IntersectionObserver(([entry]) => {
-    active = entry.isIntersecting;
+  new IntersectionObserver(entries => {
+    active = entries.at(-1).isIntersecting;
     if (active) requestPose();
     else relax();
   }).observe(video);
-  window.addEventListener('pointermove', follow, { passive:true });
-  window.addEventListener('pointerdown', follow, { passive:true });
+  window.addEventListener('pointermove', move, { passive:true });
+  window.addEventListener('pointerdown', start, { passive:true });
   window.addEventListener('pointerup', endTouch, { passive:true });
   window.addEventListener('pointercancel', endTouch, { passive:true });
   document.documentElement.addEventListener('pointerleave', event => {

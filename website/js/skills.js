@@ -18,7 +18,7 @@
       cover.decoding='async';
       cover.fetchPriority='low';
       cover.draggable=false;
-      cover.src = mediaURL('assets/'+skills[index].cover);
+      cover.src = previewURL('assets/'+skills[index].cover);
       const identity=document.createElement('span');
       identity.append(...term.childNodes);
       term.append(cover,identity);
@@ -124,7 +124,7 @@
     for (const button of byId('skills').querySelectorAll('[data-skill-step]')) {
       button.addEventListener('click',() => step(Number(button.dataset.skillStep)));
     }
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncAuto(); }).observe(viewport);
+    new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; syncAuto(); }).observe(viewport);
     for (const type of ['pointerenter','pointerleave','focusin','focusout']) {
       section.addEventListener(type,() => queueMicrotask(syncAuto));
     }

@@ -33,7 +33,7 @@
     if (document.querySelector('dialog[open]') || event.target.closest?.('a,button')) return;
     if (!video.hasAttribute('src') && !video.error) {
       video.preload = 'auto';
-      video.src = mediaURL('assets/cybernetic.mp4');
+      video.src = previewURL('assets/cybernetic.mp4');
     }
     clearTimeout(touchTimer);
     const box = video.getBoundingClientRect();
@@ -50,8 +50,30 @@
     target = rest;
     requestPose();
   }
+  // A vertical swipe should never open a decoder. Track only a tap or a
+  // purposeful horizontal drag, leaving scroll and pinch to the browser.
+  let touch;
+  function start(event) {
+    if (event.pointerType !== 'touch') return follow(event);
+    touch = active && event.isPrimary && hero.contains(event.target) && !event.target.closest('a,button')
+      ? { id:event.pointerId, x:event.clientX, y:event.clientY } : null;
+  }
+  function move(event) {
+    if (event.pointerType !== 'touch') return follow(event);
+    if (touch?.id !== event.pointerId) return;
+    if (!touch.drag) {
+      const x = Math.abs(event.clientX-touch.x), y = Math.abs(event.clientY-touch.y);
+      if (Math.max(x,y)<9) return;
+      if (x<=y) { touch=null; return; }
+      touch.drag = true;
+    }
+    follow(event);
+  }
   function endTouch(event) {
-    if (event.pointerType === 'touch') touchTimer = setTimeout(relax, 950);
+    if (touch?.id !== event.pointerId) return;
+    if (event.type==='pointerup') follow(event);
+    if (touch.drag || event.type==='pointerup') touchTimer = setTimeout(relax,950);
+    touch=null;
   }
 
   // Let each seek finish before requesting another frame, including on slow decoders.
@@ -70,18 +92,18 @@
     if (video.error) hero.classList.add('portrait-missing');
     else if (!video.hasAttribute('src')) {
       video.preload='auto';
-      video.src=mediaURL('assets/cybernetic.mp4');
+      video.src=previewURL('assets/cybernetic.mp4');
     }
   }
   still.addEventListener('error',recoverStill);
   if (still.complete && !still.naturalWidth) recoverStill();
-  new IntersectionObserver(([entry]) => {
-    active = entry.isIntersecting;
+  new IntersectionObserver(entries => {
+    active = entries.at(-1).isIntersecting;
     if (active) requestPose();
     else relax();
   }).observe(video);
-  window.addEventListener('pointermove', follow, { passive:true });
-  window.addEventListener('pointerdown', follow, { passive:true });
+  window.addEventListener('pointermove', move, { passive:true });
+  window.addEventListener('pointerdown', start, { passive:true });
   window.addEventListener('pointerup', endTouch, { passive:true });
   window.addEventListener('pointercancel', endTouch, { passive:true });
   document.documentElement.addEventListener('pointerleave', event => {

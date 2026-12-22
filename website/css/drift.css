@@ -218,6 +218,12 @@
   #drift #roles details>ul { margin-left:0 }
 }
 @media (max-width:860px) {
+  /* Reserve each chapter's minimum height without typesetting the whole
+     CV while the reader is still on the cover. */
+  #drift .resume-grid > .drift-chapter {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 0px;
+  }
   #drift { --phone-art:min(39svh,69vw); --pad:max(22px,6vw); --rim:15px }
   #drift-index { display:none }
   #drift .drift-meter { right:7px }

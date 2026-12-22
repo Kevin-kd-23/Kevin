@@ -38,6 +38,13 @@ function addList(container, items, withLinks = false) {
   }
 }
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Keep the full-size assets for case studies, inspection and print.
+const compactMedia = matchMedia('(max-width: 860px), (hover: none) and (pointer: coarse)');
+function previewURL(src) {
+  if (!compactMedia.matches && !navigator.connection?.saveData) return mediaURL(src);
+  const kind = /\.(webm|mp4)$/.test(src) ? '.mp4' : '.webp';
+  return mediaURL(src.replace(/^assets\//,'assets/sm-').replace(/\.[^.]+$/,kind));
+}
 const pair = (zh, en) => [zh, en];
 const small = (tag, value, className) => {
   const node = element(tag, value);

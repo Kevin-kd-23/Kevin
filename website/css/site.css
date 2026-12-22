@@ -563,7 +563,7 @@ body:has(dialog[open]){overflow:hidden}
   margin-bottom:.12em;
 }
 .type-word { display:inline-block; flex:none }
-.type-word > span { display:block; transform:translate(var(--x,0px),var(--y,0px)) rotate(var(--spin,0deg)) scale(var(--pile-scale,1)); pointer-events:none }
+.type-word > span { display:block; pointer-events:none }
 @media screen and (max-width:720px) {
   .hero { grid-template-columns:minmax(0,1fr); row-gap:18px }
   .hero .identity { padding:0 }
@@ -1787,6 +1787,10 @@ body:has(dialog[open]){overflow:hidden}
   .identity .actions :is(.primary,.secondary) { font-size:.9rem; column-gap:8px }
   .identity .actions [lang=en] { font-size:.75rem }
 }
+@media (max-width:860px) {
+  /* The browser toolbar moving shouldn't reflow the whole page while swiping. */
+  .hero.wrap { min-height:calc(100svh - var(--mast-height,69px)) }
+}
 @media (max-width:620px) {
   .hero.wrap { grid-template-columns:56% 44%; gap:0; padding:18px 5vw 26px }
   .hero .identity { display:contents }
@@ -1805,7 +1809,7 @@ body:has(dialog[open]){overflow:hidden}
   .identity .byline { padding-top:10px; column-gap:4px }
   .identity .actions { margin-top:12px }
   .hero #type-poster {
-    --poster-inset:clamp(8vw,calc(46vw - 22dvh),14vw);
+    --poster-inset:clamp(8vw,calc(46vw - 22svh),14vw);
     margin-top:14px;
     padding:3vw var(--poster-inset);
   }
@@ -1982,7 +1986,9 @@ body:has(dialog[open]){overflow:hidden}
 .vhs-type + .vhs-type { left:auto; right:-.05em; top:-.33em }
 #cases, .vhs-tape { position:absolute; transform-style:preserve-3d }
 #cases { left:50%; top:50% }
+#cases[data-waiting] { display:none }
 .vhs-tape {
+  --shade:.14; --dimmer:0; --fade:1;
   --stock:#e2e5c8; --inked:#172521; --stripe:#e35a30;
   left:0; top:0; font-size:calc(var(--depth)/52.6667);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.32'/%3E%3C/svg%3E");
@@ -2146,6 +2152,12 @@ body:has(dialog[open]){overflow:hidden}
 .vhs-plate .vhs-app { padding:0; background:none }
 .vhs-plate img { display:block; width:100%; height:auto; max-height:55vh; object-fit:contain }
 .vhs-plate small { color:var(--soft) }
+@media (max-width:860px), (hover:none) and (pointer:coarse) {
+  .vhs-tape { --grain:none }
+  .vhs-ruler::after { transition:left .18s ease-out }
+  .vhs-tape:not(.is-current) .vhs-spine { box-shadow:inset 0 0 .6em #0007 }
+  .vhs-tape .project-card::after { background:linear-gradient(90deg,#0003,transparent 4%,transparent 96%,#0003) }
+}
 @media(max-width:900px) {
   .vhs-window { height:clamp(550px,calc(100svh - var(--mast)),850px); margin-inline:calc(-1 * var(--gutter,0px)); padding-inline:var(--gutter,0px) }
   .vhs-shelf { height:min(84%,55vw) }
@@ -2404,6 +2416,12 @@ body:has(dialog[open]){overflow:hidden}
   #drift #roles details>ul { margin-left:0 }
 }
 @media (max-width:860px) {
+  /* Reserve each chapter's minimum height without typesetting the whole
+     CV while the reader is still on the cover. */
+  #drift .resume-grid > .drift-chapter {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 0px;
+  }
   #drift { --phone-art:min(39svh,69vw); --pad:max(22px,6vw); --rim:15px }
   #drift-index { display:none }
   #drift .drift-meter { right:7px }

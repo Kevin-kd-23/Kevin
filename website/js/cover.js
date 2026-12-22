@@ -6,7 +6,6 @@
   function fitCover() {
     hero.style.setProperty('--mast-height', head.getBoundingClientRect().height + 'px');
   }
-  fitCover();
   new ResizeObserver(fitCover).observe(head);
 
   // A temporary copy flies apart. The original text keeps its position and
@@ -82,6 +81,7 @@
       line.addEventListener('pointermove', event => {
         if (event.pointerId !== pull?.id) return;
         const dx = event.clientX - pull.x, dy = event.clientY - pull.y;
+        if (!pull.moved && event.pointerType==='touch' && Math.abs(dy)>=Math.abs(dx)) return;
         if (!pull.moved && Math.hypot(dx,dy) < 6) return;
         pull.moved = true;
         pull.dx = Math.max(-160, Math.min(160,dx));
@@ -168,16 +168,18 @@
       frame = 0;
       const dt = Math.min(2, Math.max(.1, (now - last) / 16.67));
       last = now;
-      const box = poster.getBoundingClientRect();
-      if (!box.height) return;
-      if (geometryDirty) measure(box);
-      if (scrollDirty) readScroll(box);
+      if (geometryDirty || scrollDirty) {
+        const box = poster.getBoundingClientRect();
+        if (!box.height) return;
+        if (geometryDirty) measure(box);
+        if (scrollDirty) readScroll(box);
+      }
       speed = (speed + (target - pile) * .11 * dt) * (.71 ** dt);
       pile = Math.min(1.012, Math.max(-.025, pile + speed * dt));
       const falling = Math.abs(target - pile) + Math.abs(speed) > .0004;
       if (!falling) { pile = target; speed = 0; }
       poster.style.setProperty('--ring-opacity',clamp(1 - pile * 3).toFixed(2));
-      poster.style.setProperty('--pile-scale', (1 - (1 - packedScale) * pile).toFixed(4));
+      const scale = (1 - (1 - packedScale) * pile).toFixed(4);
 
       let moving = false;
       const drag = .75 ** dt;
@@ -214,9 +216,8 @@
         w.x += w.vx * dt; w.y += w.vy * dt; w.rotation += w.vr * dt;
         // The original lines are tilted. Map page-space movement to each line's own axes.
         const x = cx - w.cx + w.x, y = cy - w.cy + w.y;
-        w.ink.style.setProperty('--x', (x * w.cos + y * w.sin).toFixed(2) + 'px');
-        w.ink.style.setProperty('--y', (y * w.cos - x * w.sin).toFixed(2) + 'px');
-        w.ink.style.setProperty('--spin', (w.rotation - w.angle * pile).toFixed(2) + 'deg');
+        w.ink.style.transform = 'translate('+(x*w.cos+y*w.sin).toFixed(2)+'px,'+
+          (y*w.cos-x*w.sin).toFixed(2)+'px) rotate('+(w.rotation-w.angle*pile).toFixed(2)+'deg) scale('+scale+')';
         moving ||= Math.abs(tx-w.x) + Math.abs(ty-w.y) + Math.abs(tr-w.rotation)
                  + Math.abs(w.vx) + Math.abs(w.vy) + Math.abs(w.vr) > .09;
       }
@@ -328,7 +329,6 @@
       pile = speed = target = 0;
       released = false;
       poster.style.removeProperty('--ring-opacity');
-      poster.style.removeProperty('--pile-scale');
       for (const w of words) {
         w.x = w.y = w.rotation = w.vx = w.vy = w.vr = 0;
         w.ink.removeAttribute('style');
@@ -338,7 +338,8 @@
     resize.observe(poster);
     resize.observe(stack);
     resize.observe(head);
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver(entries => {
+      const entry=entries.at(-1);
       active = entry.isIntersecting;
       if (active) {
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -380,8 +381,8 @@
       pointer = event;
       if (!lookFrame) lookFrame = requestAnimationFrame(look);
     }
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+    new IntersectionObserver(entries => {
+      if (entries.at(-1).isIntersecting) {
         window.addEventListener('pointermove',follow, {passive:true});
       } else {
         window.removeEventListener('pointermove',follow);
