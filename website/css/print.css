@@ -5,7 +5,7 @@
   @bottom-right { content:counter(page,decimal-leading-zero) "  /  " counter(pages,decimal-leading-zero); font:8pt Consolas,monospace; color:#31446b }
 }
 @media print {
-  #print-sheet { --print-blue:#1a36be; color:#171922 }
+  #print-sheet { --print-blue:#0a3369; color:#171922 }
   .print-page header { border-bottom:1pt solid #171922; margin-bottom:9pt; padding-bottom:7pt }
   .print-page header h1 { font-size:22pt; font-weight:730; letter-spacing:0 }
   .print-page header h1 span[lang=en] { font:italic 400 23pt/.98 var(--serif); color:var(--print-blue); letter-spacing:-.04em; margin:2pt 0 3pt }
@@ -45,3 +45,16 @@
   .print-page article li > span[lang=zh-HK] { letter-spacing:-.023em }
 }
 @media print { .portrait-scene { display:none } }
+
+@media print {
+  .print-page .cv-identity { grid-template-columns:1fr auto; column-gap:5mm }
+  .print-page .cv-identity:has(.cv-portrait) { grid-template-columns:1fr auto 24mm }
+  .cv-identity .cv-portrait { grid-column:3 }
+  .print-page .site-signature { grid-area:1/2/4/3; display:flex; align-items:center; gap:3mm; text-align:right }
+  .print-page .site-signature img { order:2; width:22mm; height:22mm; display:block }
+  .print-page .site-signature b { display:block; font:900 17pt/1 var(--ui); letter-spacing:-.07em }
+  .print-page .site-signature i { font-style:normal; color:#ff6035 }
+  .print-page .site-signature strong { font-size:9pt }
+  .print-page .site-signature small { font-size:8pt; display:block }
+  .print-page article h3 a { display:block }
+}

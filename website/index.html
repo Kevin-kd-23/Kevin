@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-release="4e306fb0972d72c1" data-media="62065dc824cdc1df" lang="zh-HK">
+<html data-release="08b67784721537b0" data-media="75b4fc780ca07037" lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,8 +8,10 @@
   <title>鄧凱文 Kevin · 設計作品與履歷 | Design portfolio</title>
   <link rel="preload" as="font" href="assets/space-grotesk.woff2?v=0640890476fc1198" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/cybernetic-still.webp?v=b75a1bedd1b81591" fetchpriority="high">
-  <link rel="stylesheet" href="css/site.css?v=a11fd1ada4b2673a">
-  <script defer src="js/site.js?v=85bdfd195084c049"></script>
+  <link rel="stylesheet" href="css/site.css?v=2dbece656275de83">
+
+  <script defer src="js/site.js?v=07038883a4249a67"></script>
+
 </head>
 <body>
   <a class="skip" href="#projects"><span lang="zh-HK">跳到作品</span><span lang="en">Skip to work</span></a>
@@ -81,6 +83,7 @@
             <button type="button" id="vhs-open" aria-haspopup="dialog" aria-live="polite" aria-atomic="true">
               <span lang="zh-HK"></span><span lang="en"></span>
               <span class="vhs-medium"></span>
+              <span class="vhs-action"><span lang="zh-HK">點擊查看作品</span><span lang="en">View project</span><i aria-hidden="true">↗</i></span>
             </button>
             <button type="button" id="vhs-next" aria-label="下一件作品 / Next work"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M24 1l7 7-7 7M31 8H1"/></svg></button>
           </div>
@@ -89,7 +92,7 @@
             <nav id="vhs-index" aria-label="作品目錄 / Project index"></nav>
           </div>
           <div class="vhs-foot">
-            <span><span lang="zh-HK">拖動切換 · 點擊封面查看</span><span lang="en">Drag to browse · Tap to open</span></span>
+            <span><span lang="zh-HK">左右拖動切換作品</span><span lang="en">Drag to browse</span></span>
             <a href="#experience"><span lang="zh-HK">接著看工作經歷</span><span lang="en">Continue to experience</span></a>
           </div>
         </div>
@@ -98,20 +101,10 @@
     <div id="drift">
       <div class="drift-view">
         <div class="drift-scene" aria-hidden="true">
-          <svg focusable="false" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-            <filter id="drift-key" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-              <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  3.57 -3.57 0 1.357 0" result="r"/>
-              <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -3.57 3.57 1.357 0" result="b"/>
-              <feComposite in="r" in2="b" operator="over" result="key"/>
-              <feColorMatrix in="key" type="matrix" values="1 0 0 0 0  .5 0 .46 0 0  0 0 1 0 0  0 0 0 1 0" result="neutral"/>
-              <feBlend in="key" in2="neutral" mode="darken"/>
-            </filter>
-          </defs></svg>
           <div class="drift-type"><div class="drift-type">
             <canvas id="drift-ribbon"></canvas>
             <span class="drift-fallback">DESIGN CV</span>
           </div></div>
-          <video id="drift-jelly" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
         </div>
       </div>
       <div class="drift-hud">
@@ -150,6 +143,10 @@
         </aside>
         <section class="block" id="contact">
           <h2 class="section-title"><span lang="zh-HK">聯絡與主頁</span><span lang="en">Contact</span></h2>
+          <a class="site-signature" href="https://kevin-kd-23.github.io/Kevin/website/">
+            <img src="assets/kevin-website-qr.png?v=a90ec06b2c8e0fab" width="108" height="108" alt="個人網站二維碼 / Portfolio QR code">
+            <span><b aria-hidden="true">K<i>.</i></b><strong>個人網站 / Portfolio</strong><small>kevin-kd-23.github.io/Kevin/website/</small></span>
+          </a>
           <div id="links"></div>
           <button hidden id="copy-mail" class="copy"><span lang="zh-HK">複製電郵地址</span><span lang="en">Copy email address</span></button><p role="status" id="copy-status"></p>
         </section>
@@ -196,4 +193,4 @@
     </div>
   </dialog>
   <div id="print-sheet"></div>
-</body></html>
+</body></html>

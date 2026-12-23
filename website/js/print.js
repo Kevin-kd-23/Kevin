@@ -13,6 +13,7 @@
     page.className='print-page';
     const head=document.createElement('header');
     head.append(element('h1',data.profile.name),small('p',subtitle,'compact'));
+    head.append(document.querySelector('#contact .site-signature').cloneNode(true));
     page.append(head);
     byId('print-sheet').append(page);
     return page;
@@ -67,8 +68,11 @@
   secondPage.append(printHeading('精選作品','Selected work'));
   for (const record of caseRecords.filter(record => Object.hasOwn(printDescriptions,record.kind))) {
     const project=document.createElement('article');
-    project.append(small('h3',record.title,'compact'),element('p',printDescriptions[record.kind] || record.description));
-    if (record.url) project.append(link(record.url,record.url));
+    const title=small('h3',record.title,'compact');
+    const target=link('',document.querySelector('#contact .site-signature').href+'?project='+encodeURIComponent(record.kind));
+    target.append(...title.childNodes);
+    title.append(target);
+    project.append(title,element('p',printDescriptions[record.kind]));
     secondPage.append(project);
   }
 })();

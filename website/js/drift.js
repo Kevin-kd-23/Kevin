@@ -2,7 +2,7 @@
 
 (() => {
   const track=byId('drift'), view=track.querySelector('.drift-view');
-  const jelly=byId('drift-jelly'), canvas=byId('drift-ribbon');
+  const canvas=byId('drift-ribbon');
   const intro=track.querySelector('.drift-intro'), thumb=track.querySelector('.drift-meter i');
   const fallback=track.querySelector('.drift-fallback');
   const typeLayers=track.querySelectorAll('.drift-type');
@@ -177,30 +177,9 @@
     setAudio(sound.getAttribute('aria-pressed')!=='true');
   });
 
-  let previous=-1, reading=0, motion=0, clock=0;
-  let px=0,py=0,dx=0,dy=0;
-  let pose;
-  function drift(now) {
-    motion=0;
-    if(!pose) return;
-    const calm=reducedMotion.matches;
-    const light=compactMedia.matches;
-    if (!calm) clock+=Math.min(60,now-(drift.last||now))*.001;
-    drift.last=now;
-    px+=(dx-px)*.085; py+=(dy-py)*.085;
-    const {w,h,x,y,size,s}=pose;
-    const roll=calm ? 0 : Math.sin(s*13+.4)*5.7+(light ? 0 : Math.sin(clock*.5)*1.65);
-    const tx=w*(x+(calm?0:px*.009))-h*9/32;
-    const ty=h*(y-.5+(calm||light?0:.010*Math.sin(clock*.8)+py*.009));
-    jelly.style.transform='translate3d('+tx+'px,'+ty+'px,0) rotate('+roll+'deg) scale('+size+')';
-    if (visible && !calm && !light) motion=requestAnimationFrame(drift);
-  }
-  function wake() { if (!motion) motion=requestAnimationFrame(drift); }
-  // Only the rear lettering and specks recede behind the reading columns.
-  // Both masks live below the film. The CV itself paints just its glyphs.
+  let previous=-1, reading=0, pose;
   function syncLayers(rect,edges) {
     const {w,h,x,y,size,phase}=pose;
-    const side=h*size*.245, high=h*size*.46;
     const phone=narrow.matches;
     // Let the final fragments of one word dissolve before the next enters.
     let clear=smooth(Math.abs(phase-.5)/.31);
@@ -209,8 +188,6 @@
     let n=0;
     edges.forEach((box,j)=>{
       const top=box.top-rect.top, bottom=box.bottom-rect.top;
-      const over=box.left<w*x+side && box.right>w*x-side && top<h*y+high && bottom>h*y-high;
-      copies[j].classList.toggle('over-jelly',over);
       if (top>h+48 || bottom<-48 || n>=typeLayers.length) return;
       if (phone) {
         // The large title fades out as the first line reaches it.
@@ -281,41 +258,14 @@
       fallback.style.top=baseY*100+'%';
       fallback.style.fontSize=Math.min(size*h*.345,w*space/(text.length*.54))+'px';
     }
-    if (compactMedia.matches) drift(performance.now());
-    else wake();
   }
   function queueRead() { if (visible && !reading) reading=requestAnimationFrame(read); }
-  let playTimer;
-  function playFilm() {
-    if (!visible || reducedMotion.matches || navigator.connection?.saveData) return;
-    if (!jelly.hasAttribute('src')) jelly.src=previewURL('assets/drift-jelly.mp4');
-    jelly.muted=true;
-    jelly.play().catch(()=>{ /* Keep the keyed poster if autoplay is blocked. */ });
-  }
-  function onScroll() {
-    if (!visible) return;
-    queueRead();
-    if (!compactMedia.matches || reducedMotion.matches || navigator.connection?.saveData) return;
-    // Keep the current frame in the composition during a swipe. Decode
-    // the next frames only once native momentum scrolling has settled.
-    if (!jelly.paused) jelly.pause();
-    clearTimeout(playTimer);
-    playTimer=setTimeout(playFilm,220);
-  }
   function syncMedia() {
-    clearTimeout(playTimer);
     visible=inRange && !document.hidden && !document.querySelector('dialog[open]') && !document.body.classList.contains('viewing-skill');
     track.classList.toggle('drifting',visible && !reducedMotion.matches);
     canvas.closest('.drift-scene').classList.toggle('rendered',!!drawType && !compactMedia.matches);
-    if (visible) {
-      startType();
-      if (!jelly.hasAttribute('poster')) jelly.poster=previewURL('assets/drift-still.webp');
-      queueRead();
-    } else setAudio(false);
-    if (visible && !reducedMotion.matches && !navigator.connection?.saveData) {
-      if (compactMedia.matches) playTimer=setTimeout(playFilm,260);
-      else playFilm();
-    } else jelly.pause();
+    if (visible) { startType(); queueRead(); }
+    else setAudio(false);
   }
   // A fast jump during layout can queue both an exit and a re-entry.
   new IntersectionObserver(entries=>{
@@ -330,15 +280,10 @@
   for (const node of [head,view,...panels]) resize.observe(node);
   const modals=new MutationObserver(syncMedia);
   document.querySelectorAll('dialog').forEach(d=>modals.observe(d,{attributes:true,attributeFilter:['open']}));
-  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('scroll',queueRead,{passive:true});
   compactMedia.addEventListener('change',syncMedia);
   window.addEventListener('resize',queueRead);
   window.addEventListener('pageshow',syncMedia);
   document.addEventListener('visibilitychange',syncMedia);
   reducedMotion.addEventListener('change',syncMedia);
-  track.addEventListener('pointermove',event=>{
-    if (event.pointerType==='touch' || reducedMotion.matches) return;
-    dx=event.clientX/innerWidth*2-1;dy=event.clientY/innerHeight*2-1;
-  });
-  track.addEventListener('pointerleave',()=>{dx=dy=0;});
 })();
