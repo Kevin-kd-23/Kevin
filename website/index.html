@@ -1,16 +1,23 @@
 <!doctype html>
-<html data-release="08b67784721537b0" data-media="75b4fc780ca07037" lang="zh-HK">
+<html data-release="6f960af5bc6b2dab" data-media="48446563ca90970e" lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f2f2fa">
-  <meta name="description" content="鄧凱文的雙語設計履歷與作品。 Kevin’s bilingual design CV and selected work.">
+  <meta name="description" content="鄧凱文，香港平面及多媒體設計師。Kevin’s portfolio of graphic design, light installations, VR and interactive prototypes.">
+  <link rel="canonical" href="https://kevin-kd-23.github.io/Kevin/website/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="鄧凱文 Kevin · Graphic and Multimedia Designer">
+  <meta property="og:description" content="香港平面及多媒體設計 · Light installations, VR, interactive prototypes and print design.">
+  <meta property="og:image" content="https://kevin-kd-23.github.io/Kevin/website/assets/manchu-cover.jpg?v=ab095648c50bae57">
+  <meta property="og:image:alt" content="Coloured window panes reconstructed as particles in Mortise Tenon Light Shadow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='white'/%3E%3Cpath fill='%230a3369' d='M4 5h6v9l7-9h8l-9 10 9 12h-8l-7-10v10H4z'/%3E%3Ccircle fill='%23ff6035' cx='27' cy='24' r='3'/%3E%3C/svg%3E">
   <title>鄧凱文 Kevin · 設計作品與履歷 | Design portfolio</title>
   <link rel="preload" as="font" href="assets/space-grotesk.woff2?v=0640890476fc1198" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/cybernetic-still.webp?v=b75a1bedd1b81591" fetchpriority="high">
-  <link rel="stylesheet" href="css/site.css?v=2dbece656275de83">
+  <link rel="stylesheet" href="css/site.css?v=441042213a53dffb">
 
-  <script defer src="js/site.js?v=07038883a4249a67"></script>
+  <script defer src="js/site.js?v=caa10a3df92e02f7"></script>
 
 </head>
 <body>
@@ -30,7 +37,7 @@
       <div class="identity">
         <h1 id="name"><span lang="zh-HK">鄧凱文</span><span lang="en">Kevin</span></h1>
         <div class="byline">
-          <h2 id="role"><span lang="zh-HK">平面設計師 / 視覺設計師</span><span lang="en">Graphic Designer / Visual Designer</span></h2>
+          <h2 id="role"><span lang="zh-HK">平面及多媒體設計師</span><span lang="en">Graphic and Multimedia Designer</span></h2>
           <p id="location" class="location"><span lang="zh-HK">中國香港九龍區</span><span lang="en">Kowloon, Hong Kong, China</span></p>
         </div>
         <div class="actions"><a class="primary" href="#projects"><span lang="zh-HK">瀏覽作品</span><span lang="en">Explore work</span></a>
@@ -71,7 +78,11 @@
         <div class="vhs-window">
           <div class="vhs-head">
             <h2 id="work-heading"><span lang="zh-HK">精選作品</span><span lang="en">Selected work</span></h2>
-            <output aria-hidden="true" id="vhs-count"></output>
+            <div class="shelf-tools">
+              <button type="button" id="overview-open" aria-haspopup="dialog" aria-controls="overview"><span lang="zh-HK">作品總覽</span> <span lang="en">All work</span></button>
+              <a class="book-link" href="assets/kevin-portfolio.pdf?v=a643d2fa9b1d6c1a" target="_blank" rel="noopener" title="開啟 12 頁作品集，可下載或列印 / Open the 12-page portfolio to save or print"><span lang="zh-HK">作品集</span> <span lang="en">PDF ↗</span></a>
+              <output aria-hidden="true" id="vhs-count"></output>
+            </div>
           </div>
           <div class="vhs-shelf">
             <span class="vhs-type" aria-hidden="true">精選</span><span class="vhs-type" aria-hidden="true">作品</span>
@@ -191,6 +202,13 @@
       <button id="art-fit" aria-label="重設比例 / Fit image">100%</button>
       <button id="art-more" aria-label="放大 / Zoom in">+</button>
     </div>
+  </dialog>
+  <dialog id="overview" aria-labelledby="overview-title">
+    <div class="dialog-top"><h2 id="overview-title">作品總覽 <span lang="en">All work</span></h2>
+      <button type="button" class="dismiss" data-close aria-label="關閉 / Close">×</button>
+    </div>
+    <div class="overview-grid"></div>
+    <a class="book-link" href="assets/kevin-portfolio.pdf?v=a643d2fa9b1d6c1a" target="_blank" rel="noopener">翻閱作品集　<span lang="en">Portfolio PDF ↗</span></a>
   </dialog>
   <div id="print-sheet"></div>
 </body></html>

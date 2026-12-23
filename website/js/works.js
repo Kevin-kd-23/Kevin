@@ -290,7 +290,8 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     if (!caseDialog.open) caseOpener = opener || (document.body.classList.contains('viewing-skill') ? document.activeElement : null);
     const backLabel = caseDialog.querySelector('.case-header .work-back > span:last-child');
     const backToWork = pair('返回作品頁','Back to work');
-    writeText(backLabel, caseOpener ? backToWork : pair('返回精選作品','Back to selected work'));
+    const fromOverview = caseOpener?.closest('#overview');
+    writeText(backLabel, fromOverview ? pair('返回作品總覽','Back to all work') : caseOpener ? backToWork : pair('返回精選作品','Back to selected work'));
     byId('case-count').value = folioNumber(index,caseRecords.length);
     caseDialog.dataset.project = record.kind;
     const category = element('p',record.category);
@@ -386,6 +387,26 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
         destination.focus({preventScroll:true});
       });
     }
+    const copy = small('button',pair('複製作品連結','Copy project link'),'share-work');
+    copy.type='button';
+    copy.setAttribute('aria-live','polite');
+    const address=new URL(document.querySelector('#contact .site-signature').href);
+    address.searchParams.set('project',record.kind);
+    copy.addEventListener('click',async()=>{
+      try {
+        await navigator.clipboard.writeText(address.href);
+        writeText(copy,pair('已複製','Link copied'));
+      } catch {
+        const field=element('input','');
+        field.readOnly=true;
+        field.value=address.href;
+        field.setAttribute('aria-label','作品連結 / Project link');
+        copy.replaceWith(field);
+        field.focus();
+        field.select();
+      }
+    });
+    related.append(copy);
     body.append(related);
     const other = caseRecords[(index+1)%caseRecords.length];
     writeText(byId('switch-case'),pair('下一個項目 · '+other.title[0],'Next · '+other.title[1]));
@@ -395,7 +416,7 @@ const { showCase, currentProject, processPlates, buildWindowFilms } = (() => {
     caseDialog.scrollTop = 0;
     animateIn(body);
     if (beginVideo) beginVideo();
-    if (!caseOpener) setProjectAddress(record.kind);
+    if (!caseOpener || fromOverview) setProjectAddress(record.kind);
   }
   // Only the centre sleeve plays. Stop it when reading a case or leaving the shelf.
   const previewUpdates = [];

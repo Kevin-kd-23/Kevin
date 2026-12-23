@@ -42,6 +42,10 @@
   left.append(strengthList);
   const right=document.createElement('div');
   right.append(printHeading('聯絡','Contact'));
+  const book=link(pair('精選作品集 PDF','Portfolio PDF'),document.querySelector('#contact .site-signature').href+'assets/kevin-portfolio.pdf');
+  const bookLine=small('p','','compact');
+  bookLine.append(book);
+  right.append(bookLine);
   for (const item of data.contact) {
     const p=small('p',item.label,'compact');
     p.append(document.createElement('br'),link(item.href.startsWith('https:')?item.href:item.value,item.href));

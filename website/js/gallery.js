@@ -7,6 +7,30 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
   const desktopLayout = matchMedia('(min-width:901px)');
   const exhibits = [...byId('cases').children];
   const deck = createTapeDeck(gallery);
+  const overview=byId('overview');
+  const grid=overview.querySelector('.overview-grid');
+  const indexButton=byId('overview-open');
+  indexButton.addEventListener('click',()=>{
+    if (!grid.childElementCount) caseRecords.forEach((record,i)=>{
+      const card=small('button','','overview-item');
+      card.type='button';
+      card.setAttribute('aria-haspopup','dialog');
+      const art=exhibits[i].querySelector('.vhs-image img');
+      const image=new Image();
+      image.alt='';
+      image.decoding='async';
+      image.src=art.dataset.cover || art.src;
+      const label=element('strong',record.title);
+      card.append(image,label,element('small',record.category));
+      card.addEventListener('click',()=>{
+        overview.close();
+        showCase(i,card);
+      });
+      grid.append(card);
+    });
+    overview.showModal();
+    overview.scrollTop=0;
+  });
 
   caseDialog.addEventListener('click',async event => {
     if (!event.target.closest('.work-back')) return;
@@ -17,6 +41,12 @@ const { wheelLayout, restoreCover, scheduleReading } = (() => {
     const { activeCase, caseOpener } = currentProject();
     const exhibit = exhibits[activeCase];
     caseDialog.close();
+    if (caseOpener?.closest('#overview')) {
+      overview.showModal();
+      caseOpener.focus({preventScroll:true});
+      caseOpener.scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
     if (caseOpener) { caseOpener.focus({preventScroll:true}); return; }
     const hash = '#' + exhibit.id;
     if (location.hash !== hash) history.replaceState(history.state,'',hash);

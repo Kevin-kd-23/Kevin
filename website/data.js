@@ -1,10 +1,10 @@
 window.resumeData = {
   profile: {
     name: ['鄧凱文', 'Kevin'],
-    role: ['平面設計師 / 視覺設計師', 'Graphic Designer / Visual Designer'],
+    role: ['平面及多媒體設計師', 'Graphic and Multimedia Designer'],
     bio: [
-      '本科就讀於東莞城市學院視覺傳達專業，目前在香港嶺南大學攻讀 ATB 藝術科技與商業管理碩士。希望從事設計相關工作，方向不限於視覺傳達，也包括藝術科技、互動設計、數碼媒體、AIGC 創意等相關領域。',
-      'I studied visual communication at Dongguan City University and am now pursuing the MSc in Arts Technology and Business (ATB) at Lingnan University in Hong Kong. I am looking for design roles across visual communication, arts technology, interaction design, digital media and creative work with generative AI.'
+      '我在香港從事平面與多媒體設計，曾為珠海科技創新促進會設計品牌角色、海報及展板。在《榫卯光影》中，我把佛山滿洲窗的三維掃描轉化為粒子投影。我本科主修視覺傳達設計，現於香港嶺南大學修讀藝術科技與商業管理碩士課程，並在 M+ 博物館上課。',
+      'I’m a Hong Kong–based graphic and multimedia designer. I designed characters, posters and exhibition panels for the Zhuhai Science and Technology Innovation Promotion Association. For Mortise Tenon Light Shadow, I turned 3D scans of Foshan windows into a particle projection. I studied visual communication design and now attend classes at M+ Museum as part of my MSc in Arts Technology and Business at Lingnan University.'
     ],
     location: ['中國香港九龍區', 'Kowloon, Hong Kong, China']
   },
@@ -25,11 +25,10 @@ window.resumeData = {
     {
       icon: 'graphics',
       title: ['珠海科技創新促進會｜美工', 'Graphic Designer, Zhuhai Science and Technology Innovation Promotion Association'],
-      period: ['2025 年 9 月前，任職三個月', 'Three months before September 2025'],
+      period: ['2025 年 · 三個月', '2025 · Three months'],
       duties: [
         { id: 'brand-work', text: ['設計 IP 角色形象，製作品牌宣傳物料、海報及展板。', 'Designed brand characters, promotional materials, posters and display boards.'] },
         { id: 'aigc-work', text: ['維護微信公眾號，運用生成式 AI 製作圖片、影片及帳號內容。', 'Maintained the WeChat Official Account and used generative AI to produce images, videos and content for the account.'] },
-        ['負責其他視覺設計與內容製作工作。', 'Handled additional visual design and content production.']
       ]
     },
     {
