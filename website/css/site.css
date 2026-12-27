@@ -1710,13 +1710,10 @@ body:has(dialog[open]){overflow:hidden}
   position:relative;
   width:fit-content;
   cursor:grab;
-  touch-action:pan-y;
+  touch-action:pan-y pinch-zoom;
   user-select:none;
 }
-.hero .identity :is(#name,.byline) span[lang]:active { cursor:grabbing }
 .hero .identity #name span[lang=en]::after { color:inherit }
-.hero .identity .burst-letters { white-space:pre }
-.hero .identity .burst-letters > span { flex:none }
 .identity .byline :is(#role,#location) span[lang=en] {
   font-size:clamp(.76rem,3.1cqw,1.025rem);
 }
@@ -1733,18 +1730,23 @@ body:has(dialog[open]){overflow:hidden}
 .hero .poster-thought:first-child .poster-line:first-child { font-size:max(14px,4.7cqw) }
 .hero .poster-thought:not(:first-child) .poster-line { font-size:max(12px,4.35cqw) }
 .hero .poster-thought:not(:first-child) .poster-line:last-child { font-size:max(13px,5.2cqw) }
-.hero .type-word { cursor:grab }
-.hero #type-poster[data-pulling] * { cursor:grabbing }
+.hero #type-poster { touch-action:pan-y pinch-zoom }
+.hero .type-word,.hero .poster-stack,.hero .paper-star { cursor:grab }
+.hero .type-word > span,.hero .paper-star { pointer-events:auto }
+.hero[data-pulling],.hero[data-pulling] :is(.type-word,.poster-stack,.paper-star),
+.hero[data-pulling] .identity :is(#name,.byline) span[lang] { cursor:grabbing }
 @media (prefers-reduced-motion:no-preference) {
-  .scattering { position:relative; visibility:hidden }
-  .burst-letters { position:absolute; inset:0; display:flex; visibility:visible; pointer-events:none }
-  .burst-letters > span { animation:letter-flight .63s both; transform-origin:50% 60% }
+  /* Preserve the original hit area so a second press can interrupt a burst. */
+  .hero .scattering { position:relative; color:transparent !important }
+  .hero .scattering::after { visibility:hidden }
+  .burst-letters { position:absolute; inset:0; pointer-events:none; white-space:pre }
+  .burst-letters > span { position:absolute; transform-origin:50% 60% }
   .burst-letters > span::before { content:attr(data-glyph) }
-  @keyframes letter-flight {
-    0% { transform:none; animation-timing-function:cubic-bezier(.15,.72,.25,1) }
-    32% { transform:var(--flight); animation-timing-function:cubic-bezier(.47,.06,.16,1.22) }
-    100% { transform:none }
-  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero .identity :is(#name,.byline) span[lang],.hero .type-word,
+  .hero .poster-stack,.hero .paper-star { cursor:pointer }
+  .hero .identity .is-lit { text-decoration:underline; text-underline-offset:.08em }
 }
 .hero #type-poster { color:var(--cover-blue); background:transparent; overflow:visible }
 .hero .poster-stack:focus-visible, .hero .poster-eyes:focus-visible { outline-color:currentColor }
